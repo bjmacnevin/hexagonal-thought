@@ -1,0 +1,2540 @@
+<title>Hexagonal Thought</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><polygon points=%225,9.2 9,2.3 17,2.3 21,9.2 17,16.1 9,16.1%22 fill=%22%232d5e9e%22/><polygon points=%2215,15.2 19,8.3 27,8.3 31,15.2 27,22.1 19,22.1%22 fill=%22%232b7a4b%22/><polygon points=%225,22.8 9,15.9 17,15.9 21,22.8 17,29.7 9,29.7%22 fill=%22%23b35a14%22/></svg>">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-screen infinite canvas; floating menu bar top-left, zoom bottom-right, help panel top-right. */
+:root {
+  --bg: #eef1f4; --dot: #c3ccd6; --grid: rgba(30, 42, 60, .24); --ink: #1f2a37; --muted: #5b6878;
+  --panel: #ffffff; --line: #d5dce4; --accent: #2f5d9e; --accent-ink: #ffffff; --sel: #1f6fff;
+  --seam: #e09a26; --tile-stroke: #96a3b3; --danger: #b3402f; --link: #4d5b6c; --noted: #7a4fc4; --gap0: #c4ccd6; --glow: #f2a516;
+  --tile-shadow: drop-shadow(0 1px 2px rgba(20,30,45,.22)) drop-shadow(0 5px 10px rgba(20,30,45,.16));
+  /* Board backgrounds: soft two-stop gradients, kept light so dark hexagons, white hexagons and link lines all stand out. */
+  --bg1a: #f8d6bd; --bg1b: #d6d9f4; --bg2a: #c6ead6; --bg2b: #d3e0f3; --bg3a: #c4dbf4; --bg3b: #e8f0fa;
+  --bg4a: #ecdcbe; --bg4b: #d9e0e8; --bg5a: #ddd0f4; --bg5b: #f4d6e2; --bg6a: #e4e9ee; --bg6b: #c2ccd8;
+  --g0: #3a6fd8; --g1: #2b9a5b; --g2: #d9781f; --g3: #c23f8a; --g4: #7a52c9; --g5: #17949f;
+  --c0: #ffffff; --c1: #b35a14; --c2: #2b7a4b; --c3: #2d5e9e; --c4: #a8336b; --c5: #6644a6; --c6: #e8b100;
+  --font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow: 0 1px 2px rgba(20,30,45,.08), 0 4px 14px rgba(20,30,45,.08);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151a21; --dot: #2b3440; --grid: rgba(255, 255, 255, .13); --ink: #e6ebf1; --muted: #9aa7b6;
+  --panel: #1f2630; --line: #333d4a; --accent: #7fa9e8; --accent-ink: #0f1620; --sel: #4d8dff;
+  --seam: #f0b44a; --tile-stroke: #5a6676; --danger: #ec8a78; --link: #a9b6c6; --noted: #b294f2; --gap0: #46505e; --glow: #ffc247;
+  --tile-shadow: drop-shadow(0 0 1px rgba(255,255,255,.5)) drop-shadow(0 2px 12px rgba(255,255,255,.22));  /* BJ: light glow on dark backgrounds */
+  --bg1a: #2a2124; --bg1b: #1b1e2b; --bg2a: #17261f; --bg2b: #171d27; --bg3a: #162131; --bg3b: #151a21;
+  --bg4a: #27231b; --bg4b: #171b21; --bg5a: #221c30; --bg5b: #2a1c24; --bg6a: #1b2028; --bg6b: #10141a;
+  --g0: #7ea4f0; --g1: #5cc98a; --g2: #f0a65c; --g3: #ec7fbd; --g4: #ad8ff0; --g5: #4fc6cf;
+  --c0: #252d38; --c1: #a5541a; --c2: #2a6c45; --c3: #2c548c; --c4: #94305f; --c5: #5b3f94; --c6: #d9a300;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.3); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151a21; --dot: #2b3440; --grid: rgba(255, 255, 255, .13); --ink: #e6ebf1; --muted: #9aa7b6;
+  --panel: #1f2630; --line: #333d4a; --accent: #7fa9e8; --accent-ink: #0f1620; --sel: #4d8dff;
+  --seam: #f0b44a; --tile-stroke: #5a6676; --danger: #ec8a78; --link: #a9b6c6; --noted: #b294f2; --gap0: #46505e; --glow: #ffc247;
+  --tile-shadow: drop-shadow(0 0 1px rgba(255,255,255,.5)) drop-shadow(0 2px 12px rgba(255,255,255,.22));  /* BJ: light glow on dark backgrounds */
+  --bg1a: #2a2124; --bg1b: #1b1e2b; --bg2a: #17261f; --bg2b: #171d27; --bg3a: #162131; --bg3b: #151a21;
+  --bg4a: #27231b; --bg4b: #171b21; --bg5a: #221c30; --bg5b: #2a1c24; --bg6a: #1b2028; --bg6b: #10141a;
+  --g0: #7ea4f0; --g1: #5cc98a; --g2: #f0a65c; --g3: #ec7fbd; --g4: #ad8ff0; --g5: #4fc6cf;
+  --c0: #252d38; --c1: #a5541a; --c2: #2a6c45; --c3: #2c548c; --c4: #94305f; --c5: #5b3f94; --c6: #d9a300;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.3); color-scheme: dark; }
+
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; }
+
+#viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab;
+  --ga: var(--bg); --gb: var(--bg);
+  background-color: var(--bg);
+  background-image: linear-gradient(transparent, transparent), linear-gradient(155deg, var(--ga), var(--gb));  /* first layer: the isometric grid, set in applyView */
+  background-repeat: repeat, no-repeat; }
+#viewport.bg1 { --ga: var(--bg1a); --gb: var(--bg1b); }
+#viewport.bg2 { --ga: var(--bg2a); --gb: var(--bg2b); }
+#viewport.bg3 { --ga: var(--bg3a); --gb: var(--bg3b); }
+#viewport.bg4 { --ga: var(--bg4a); --gb: var(--bg4b); }
+#viewport.bg5 { --ga: var(--bg5a); --gb: var(--bg5b); }
+#viewport.bg6 { --ga: var(--bg6a); --gb: var(--bg6b); }
+/* Black board (BJ): link lines turn white; the dot grid and shadows adjust so everything still reads. */
+#viewport.bg7 { --ga: #050506; --gb: #141518; --link: #ffffff; --dot: #2c2f36; --grid: rgba(255, 255, 255, .13);
+  --tile-shadow: drop-shadow(0 0 1px rgba(255,255,255,.5)) drop-shadow(0 2px 12px rgba(255,255,255,.22)); }
+#bgmenu { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+#bgmenu .lm-title { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+#bgchoices { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; }
+#bgchoices button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; font-size: 11px; color: var(--muted); }
+#bgchoices .sw { width: 52px; height: 36px; border-radius: 6px; border: 1px solid var(--line); }
+#bgchoices button[aria-pressed="true"] .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
+#viewport.panning { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#seams { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+/* BJ: the gap is not coloured. It stays clickable (to add a note) and tints only under the pointer. */
+#seams .gap { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+#seams .gap:hover { fill: color-mix(in srgb, var(--accent) 30%, transparent); }
+#seams .gap.corner { display: none; }
+#seams .gap.corner { pointer-events: none; }
+#notes { position: absolute; left: 0; top: 0; }
+.note { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 24px; height: 24px; padding: 0;
+  border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--noted); border: 2px solid var(--panel); box-shadow: var(--shadow); }
+.note:hover { background: var(--noted); transform: translate(-50%, -50%) scale(1.15); }
+.note svg { width: 12px; height: 12px; fill: none; stroke: var(--panel); stroke-width: 2; stroke-linecap: round; }
+.notebox { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; resize: vertical; min-height: 38px; }
+.notebox:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+#edgemenu { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; width: 250px; }
+#edgemenu .lm-title { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+#groups { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+#glabels { position: absolute; left: 0; top: 0; }
+.glabel { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; cursor: grab;
+  font-size: 14px; font-weight: 500; padding: 4px 12px; border-radius: 999px; color: #fff; background: var(--gc);
+  box-shadow: var(--shadow); user-select: none; -webkit-user-select: none; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.glabel.unnamed { font-weight: 400; font-style: italic; opacity: .8; font-size: 12px; }
+.glabel.sel { outline: 3px solid var(--ink); outline-offset: 2px; }
+:root:not([data-theme="light"]) .glabel { color: #fff; }
+#colorpop { gap: 6px; padding: 7px 9px; align-items: center; }
+#swatchrow { display: flex; gap: 6px; }
+#colorpop .popbtn { font-size: 12.5px; padding: 4px 8px; white-space: nowrap; }
+#colorpop .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+#groupmenu { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; width: 240px; }
+#groupmenu label { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+#groupName { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; }
+#groupName:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+#gswatches { display: flex; gap: 6px; }
+#gswatches button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+#snapglow { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 7; } /* above hexagons being dragged */
+#snapglow .ghost { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 6; opacity: .7; }
+#snapglow line { stroke: var(--glow); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 10px var(--glow)); }
+@media (prefers-reduced-motion: no-preference) { #snapglow line { animation: glowpulse 0.9s ease-in-out infinite alternate; } }
+@keyframes glowpulse { from { opacity: .65; } to { opacity: 1; } }
+#handles { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+#handles .h { fill: var(--panel); stroke: var(--accent); stroke-width: 2.5; pointer-events: all; cursor: crosshair; }
+#handles .h.hot { fill: var(--accent); }
+#handles .grip { fill: var(--accent); stroke: var(--panel); stroke-width: 3; pointer-events: all; cursor: move; }
+#handles .bend { fill: var(--panel); stroke: var(--accent); stroke-width: 3; pointer-events: all; cursor: grab; }
+#handles .grip.loose { fill: var(--panel); stroke: var(--link, #4a5568); stroke-width: 2.5; }
+#ghostline { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; overflow: visible; }
+#ghostline line { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; }
+#ghostline circle { fill: var(--panel); stroke: var(--accent); stroke-width: 2.5; }
+#links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+#links .vis { stroke: var(--link); stroke-width: 3; stroke-linecap: round; fill: none; pointer-events: none; }
+#links .sel .vis { stroke: var(--accent); stroke-width: 4; }
+#links .hit { stroke: transparent; stroke-width: 22; fill: none; pointer-events: stroke; cursor: pointer; }
+#links marker path.m { fill: var(--link); }
+#links marker path.ms { fill: var(--accent); }
+
+/* Only the hexagon shape itself takes clicks, so lines under a tile's empty corners stay clickable. */
+.tile { pointer-events: none; }
+.tile .shape .base { pointer-events: all; }
+.tile .content { pointer-events: none; }
+.tile textarea { pointer-events: auto; }
+.tile { position: absolute; left: 0; top: 0; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.tile.dragging { cursor: grabbing; z-index: 5; opacity: .82; }  /* see-through so the landing outline and glow read clearly */
+.tile.lifted { z-index: 6; filter: drop-shadow(0 10px 14px rgba(20,30,45,.28)); }
+.tile.lifted .shape .base { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 10 6; }
+/* BJ: no outline on hexagons; a soft drop shadow sets them off the board instead. */
+.tile .shape { position: absolute; inset: 0; overflow: visible; filter: var(--tile-shadow); }
+.tile .shape .base { stroke: none; stroke-linejoin: round; }
+.tile .shape .ring { display: none; fill: none; stroke-linejoin: round; pointer-events: none; }
+/* Selection: a white inner band plus a vivid blue outer band, so it reads on dark fills and on every background. */
+.tile.selected .shape .ring { display: inline; }
+.tile .shape .ring.in { stroke: #fff; stroke-width: 4; }
+.tile .shape .ring.out { stroke: var(--sel); stroke-width: 4.5; }
+.tile.lifted .shape .ring { display: none; }
+.tile.lifted .shape { filter: none; }
+.tile .content { position: absolute; inset: 0; display: flex; flex-direction: column;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.tile .content img { display: block; width: 100%; object-fit: cover; pointer-events: none; max-width: none; }
+.tile .content.img-only img { height: 100%; }
+.tile .content.both img { height: 52%; flex: none; }
+.tile .text { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 0 18%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; line-height: 1.25; color: var(--ink); }
+.tile .content.text-only .text { padding: 10% 17%; }
+.tile .content.both .text { align-items: flex-start; padding: 4px 24% 0; }
+.tile .text.s2 { font-size: 15px; font-weight: 500; }
+.tile .text.s3 { font-size: 12.5px; font-weight: 500; }
+.tile .text.placeholder { color: var(--muted); font-style: italic; font-size: 13px; }
+/* Coloured hexagons use white text. */
+.tile.colored .text, .tile.colored textarea { color: #fff; }
+.tile.colored .text.placeholder { color: rgba(255,255,255,.75); }
+.tile textarea { flex: 1; min-height: 0; border: 0; outline: 0; resize: none; background: transparent;
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: center; line-height: 1.25;
+  padding: 20% 16% 13%; }
+.tile .count { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; font-size: 11px; color: var(--muted); pointer-events: none; }
+.tile.colored .count { color: rgba(255,255,255,.75); }
+.tile .count.full { color: var(--danger); font-weight: 600; }
+.tile.colored .count.full { color: #fff; }
+.tile.colored.lightfill .text, .tile.colored.lightfill textarea { color: #2b2305; }
+.tile.colored.lightfill .text.placeholder, .tile.colored.lightfill .count { color: rgba(43,35,5,.65); }
+.tile.colored.lightfill .count.full { color: #8a1c0c; }
+.tile .content.both textarea { padding: 6px 18% 0; }
+
+.panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 4px; padding: 5px; z-index: 20; }
+/* BJ: a menu bar that spans the top of the page, like macOS. */
+#toolbar { top: 0; left: 0; right: 0; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 4px max(12px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--panel) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#zoombar { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+#help { top: calc(60px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  width: 360px; max-width: calc(100% - 32px); max-height: calc(100% - 160px); display: flex; flex-direction: column; align-items: stretch; padding: 0; z-index: 25; }
+.help-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px 16px; border-bottom: 1px solid var(--line); }
+.help-head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.help-body { overflow-y: auto; padding: 4px 16px 14px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.help-body h3 { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); margin: 14px 0 4px; }
+.help-body ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.help-body b { color: var(--ink); font-weight: 500; }
+
+button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 0;
+  border-radius: 7px; padding: 7px 10px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:disabled { color: var(--muted); opacity: .5; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
+button.warn { color: var(--danger); }
+#rail { left: max(16px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); flex-direction: column; gap: 6px; padding: 6px; }
+#rail button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; padding: 8px 4px; font-size: 11px; color: var(--muted); touch-action: none; }
+#rail button svg { width: 30px; height: 30px; overflow: visible; }
+#rail button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
+#rail .ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#railHex { cursor: grab; }
+#railHex .hexico { fill: var(--c3); stroke: var(--tile-stroke); stroke-width: 1.5; }
+#ghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 40; opacity: .85; }
+#ghost polygon { fill: var(--c0); stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 6; }
+#viewport.linking, #viewport.linking .tile { cursor: crosshair; }
+#templink { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; pointer-events: none; }
+#linkmenu { flex-direction: column; align-items: stretch; padding: 6px; min-width: 210px; max-width: 280px; }
+#linkmenu .lm-title { font-size: 11px; color: var(--muted); padding: 4px 10px 6px; letter-spacing: .04em; text-transform: uppercase; }
+#linkmenu button { text-align: left; display: flex; align-items: center; gap: 10px; overflow: hidden; text-overflow: ellipsis; }
+#linkmenu button svg { flex: none; width: 34px; height: 12px; overflow: visible; }
+#linkmenu button svg line { stroke: currentColor; stroke-width: 2; }
+#linkmenu button svg path { fill: currentColor; }
+#linkmenu button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 500; }
+#linkmenu .sepx { height: 1px; background: var(--line); margin: 4px 2px; }
+.sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 4px; }
+.swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--tile-stroke); }
+.swatch:hover:not(:disabled) { background-color: inherit; transform: scale(1.1); }
+#zoomlabel { min-width: 48px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+#filemenu, #editmenu, #optionsmenu, #helpmenu, #timermenu { top: calc(64px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); }
+.menu { flex-direction: column; align-items: stretch; padding: 6px; min-width: 210px; }
+.menu button { text-align: left; justify-content: flex-start; }
+.menu .chk { display: inline-block; width: 1.3em; color: var(--accent); font-weight: 700; visibility: hidden; }
+.menu [aria-checked="true"] .chk { visibility: visible; }
+#lockBadge { display: flex; align-items: center; gap: 5px; margin-right: 10px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#lockBadge[hidden] { display: none; }
+#lockBadge svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* Locked board (BJ): no editing. Pan, zoom, the timer and exports still work. */
+body.locked #rail, body.locked #handles { display: none; }
+body.locked #editmenu button, body.locked #btnNew, body.locked #btnRestart, body.locked #btnImport { opacity: .4; pointer-events: none; }
+body.locked .tile, body.locked .sticky, body.locked #links .hit, body.locked .glabel, body.locked .note { cursor: grab; }
+.menu .sepx { height: 1px; background: var(--line); margin: 4px 2px; }
+.mbtn { font-weight: 500; }
+.menu .kbd { margin-left: auto; padding-left: 18px; color: var(--muted); font-size: 12px; }
+.menu button:has(.kbd) { display: flex; }
+#timer { margin-left: auto; display: flex; align-items: center; gap: 0; }
+#btnTimer { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 600; padding: 5px 10px; border-radius: 7px; }
+#btnTimer svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+#timerState { font-size: 10px; color: var(--muted); }
+#timer.running #btnTimer { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+#timer.low #btnTimer { color: #c26a12; background: color-mix(in srgb, #e08a1e 16%, transparent); }
+#timer.done #btnTimer { color: #fff; background: var(--danger); }
+@media (prefers-reduced-motion: no-preference) { #timer.done #btnTimer { animation: tpulse 1s ease-in-out infinite; } }
+@keyframes tpulse { 50% { opacity: .55; } }
+#timermenu { min-width: 230px; }
+/* BJ: sticky notes. Square paper in soft colours, with a slightly darker gummed strip along the top and a lifted shadow. */
+:root { --s0: #fff1a6; --s1: #ffc9dc; --s2: #c9efc0; --s3: #c6e2ff; --s4: #ffd6a6; --s5: #e2d4ff; }
+#stickies { position: absolute; left: 0; top: 0; }
+.sticky { position: absolute; background: var(--sc); color: #2a2a2a; border-radius: 2px 2px 4px 4px; cursor: grab; touch-action: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 12px 16px -10px rgba(0,0,0,.35);
+  background-image: linear-gradient(to bottom, rgba(0,0,0,.07) 0, rgba(0,0,0,.07) 16px, transparent 16px), linear-gradient(170deg, rgba(255,255,255,.35), transparent 55%); }
+.sticky .stext { position: absolute; inset: 22px 14px 14px; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; font-size: 16px; line-height: 1.35; pointer-events: none; }
+.sticky .stext:empty::before { content: 'Double-click to write'; color: rgba(0,0,0,.38); font-style: italic; font-size: 14px; }
+.sticky textarea { position: absolute; inset: 22px 10px 10px; width: calc(100% - 20px); height: calc(100% - 32px); border: 0; outline: none; resize: none;
+  background: transparent; font: inherit; font-size: 16px; line-height: 1.35; color: inherit; padding: 0 4px; }
+.sticky .sgrip { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; cursor: nwse-resize; opacity: 0;
+  background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,.18) 50%, rgba(0,0,0,.18) 58%, transparent 58%, transparent 68%, rgba(0,0,0,.18) 68%, rgba(0,0,0,.18) 76%, transparent 76%); }
+.sticky:hover .sgrip, .sticky.sel .sgrip { opacity: 1; }
+.sticky.sel { outline: 3px solid var(--sel); outline-offset: 3px; }
+.sticky.moving { cursor: grabbing; opacity: .9; }
+#stickypop { gap: 6px; padding: 7px 9px; align-items: center; z-index: 22; }
+#stickyswatches { display: flex; gap: 6px; }
+#stickypop .popbtn { font-size: 12.5px; padding: 4px 8px; white-space: nowrap; }
+#stickypop .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* BJ: foil stars, like the ones a teacher sticks on student work. */
+#stars { position: absolute; left: 0; top: 0; }
+.star { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; cursor: grab; touch-action: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 3px 4px rgba(0,0,0,.18)); }
+.star svg, #starghost svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.star.moving { cursor: grabbing; }
+.star.sel { outline: 2px dashed var(--sel); outline-offset: 2px; border-radius: 50%; }
+#starghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 40; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+#starpop { gap: 6px; padding: 7px 9px; align-items: center; z-index: 22; }
+#starswatches { display: flex; gap: 6px; }
+#starswatches .swatch { border-radius: 50%; }
+#starpop .popbtn { font-size: 12.5px; padding: 4px 8px; white-space: nowrap; }
+#starpop .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+#stickyghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 40; opacity: .85; background: var(--s0); box-shadow: 0 8px 18px rgba(0,0,0,.25); border-radius: 2px; }
+#rail .noteico { fill: var(--s0); stroke: #b39a2a; stroke-width: 1.5; stroke-linejoin: round; }
+#rail .notefold { fill: #e8d77a; stroke: #b39a2a; stroke-width: 1.5; stroke-linejoin: round; }
+/* BJ: one flash of the board when the timer runs out. */
+#flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; background: color-mix(in srgb, var(--accent) 45%, #fff); }
+#viewport.bg7 #flash { background: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #flash { background: #fff; } }
+:root[data-theme="dark"] #flash { background: #fff; }
+#flash.go { animation: flash .9s ease-out 1; }
+@keyframes flash { 0% { opacity: 0; } 15% { opacity: .75; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { @keyframes flash { 0% { opacity: 0; } 30% { opacity: .35; } 100% { opacity: 0; } } }
+#timermenu .lm-title { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px 6px; }
+#timerPresets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 2px 6px; }
+#timerPresets button { justify-content: center; text-align: center; border: 1px solid var(--line); padding: 5px 0; }
+#timerPresets button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); }
+#timermenu .trow { display: flex; gap: 6px; padding: 0 2px 4px; }
+#timerMinutes { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+.brand { display: flex; align-items: center; gap: 7px; padding: 0 6px 0 4px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.logo { width: 22px; height: 22px; flex: none; }
+#boardTitle { position: absolute; z-index: 4; left: 50%; top: calc(72px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  font: inherit; font-size: clamp(26px, 6vw, 38px); font-weight: 600; letter-spacing: -.01em; text-align: center; color: var(--ink);
+  background: transparent; border: 1.5px dashed transparent; border-radius: 10px; padding: 4px 14px; min-width: 8em; max-width: calc(100% - 48px); }
+#viewport.bg7 #boardTitle { color: #fff; }
+#viewport.bg7 #boardTitle::placeholder { color: #9aa3ad; }
+#boardTitle:hover { border-color: var(--tile-stroke); }
+#boardTitle:focus { outline: none; border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--panel) 85%, transparent); }
+#boardTitle::placeholder { color: var(--muted); font-weight: 400; font-style: italic; }
+#about { top: 50%; left: 50%; transform: translate(-50%, -50%); flex-direction: column; align-items: center; text-align: center;
+  width: min(360px, calc(100% - 32px)); padding: 24px 24px 18px; gap: 6px; z-index: 35; }
+#about h2 { margin: 6px 0 2px; font-size: 18px; font-weight: 600; }
+#about p { margin: 4px 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+#about p.fine { font-size: 12px; color: var(--muted); margin-top: 8px; }
+#about .logo.big { width: 56px; height: 56px; }
+#about .x { position: absolute; top: 6px; right: 6px; font-size: 18px; line-height: 1; padding: 4px 9px; }
+.mbtn .caret { font-size: 10px; color: var(--muted); margin-left: 2px; }
+.mbtn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 30;
+  max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: no-preference) { .tile.settle { transition: transform .12s ease-out; } }
+</style>
+
+<div id="viewport">
+  <div id="flash" aria-hidden="true"></div>
+  <!-- BJ: the board title is a large editable header at the top of the board. -->
+  <input id="boardTitle" type="text" maxlength="80" placeholder="Untitled board" aria-label="Board title" autocomplete="off" spellcheck="true">
+  <div id="world">
+    <svg id="links">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto-start-reverse"><path class="m" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="arws" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path class="ms" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <g id="linkg"></g>
+    </svg>
+    <div id="tiles"></div>
+    <svg id="seams"></svg>
+    <svg id="groups"><defs id="gdefs"></defs><g id="gbands"></g></svg>
+    <div id="glabels"></div>
+    <div id="notes"></div>
+    <div id="stickies"></div>
+    <div id="stars"></div>
+    <svg id="snapglow"></svg>
+    <svg id="handles"></svg>
+  </div>
+</div>
+
+<div id="toolbar" class="panel" role="toolbar" aria-label="Board tools">
+  <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><polygon points="5,9.2 9,2.3 17,2.3 21,9.2 17,16.1 9,16.1" fill="#2d5e9e"/><polygon points="15,15.2 19,8.3 27,8.3 31,15.2 27,22.1 19,22.1" fill="#2b7a4b"/><polygon points="5,22.8 9,15.9 17,15.9 21,22.8 17,29.7 9,29.7" fill="#b35a14"/></svg><span>Hexagonal Thought</span></div>
+  <div class="sep"></div>
+  <button id="btnFile" class="mbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="filemenu">File <span class="caret" aria-hidden="true">▾</span></button>
+  <button id="btnEdit" class="mbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="editmenu">Edit <span class="caret" aria-hidden="true">▾</span></button>
+  <button id="btnOptions" class="mbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="optionsmenu">Options <span class="caret" aria-hidden="true">▾</span></button>
+  <button id="btnHelpMenu" class="mbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="helpmenu">Help <span class="caret" aria-hidden="true">▾</span></button>
+  <!-- BJ: a timer at the right of the menu bar. Its length is saved with the board; anyone can start and pause it. -->
+  <div id="timer">
+    <button id="lockBadge" hidden title="This board is locked. Click to unlock it."><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8.5" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Locked</button>
+    <button id="btnTimer" title="Start or pause the timer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="7"/><path d="M10 7.5V11l2.5 1.6M8 2.5h4"/></svg><span id="timerText">Timer</span><span id="timerState" aria-hidden="true"></span></button>
+    <button id="btnTimerMenu" class="mbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="timermenu" aria-label="Timer settings"><span class="caret" aria-hidden="true">▾</span></button>
+  </div>
+
+</div>
+
+<!-- BJ: File and Edit menus in the top bar. -->
+<div id="timermenu" class="panel menu" hidden role="menu" aria-label="Timer">
+  <div class="lm-title">Timer length</div>
+  <div id="timerPresets"></div>
+  <div class="trow"><input id="timerMinutes" type="number" min="1" max="180" step="1" placeholder="Minutes" aria-label="Minutes"><button id="btnTimerSet">Set</button></div>
+  <div class="sepx"></div>
+  <button id="btnTimerReset" role="menuitem">Reset timer</button>
+  <button id="btnTimerOff" role="menuitem">Remove timer</button>
+</div>
+
+<div id="stickypop" class="panel" hidden role="dialog" aria-label="Sticky note colour">
+  <span id="stickyswatches"></span>
+  <div class="sep"></div>
+  <button id="btnStickyDel" class="popbtn warn">Delete note</button>
+</div>
+<div id="stickyghost" hidden></div>
+<div id="starpop" class="panel" hidden role="dialog" aria-label="Star colour">
+  <span id="starswatches"></span>
+  <div class="sep"></div>
+  <button id="btnStarDel" class="popbtn warn">Remove star</button>
+</div>
+<div id="starghost" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="foilSheen" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient></defs></svg>
+
+<div id="helpmenu" class="panel menu" hidden role="menu" aria-label="Help">
+  <button id="btnTips" role="menuitem" aria-controls="help">How to use</button>
+  <div class="sepx"></div>
+  <button id="btnAbout" role="menuitem" aria-controls="about">About Hexagonal Thought</button>
+</div>
+
+<div id="about" class="panel" hidden role="dialog" aria-labelledby="aboutTitle">
+  <button id="btnHideAbout" class="x" aria-label="Close">×</button>
+  <svg class="logo big" viewBox="0 0 32 32" aria-hidden="true"><polygon points="5,9.2 9,2.3 17,2.3 21,9.2 17,16.1 9,16.1" fill="#2d5e9e"/><polygon points="15,15.2 19,8.3 27,8.3 31,15.2 27,22.1 19,22.1" fill="#2b7a4b"/><polygon points="5,22.8 9,15.9 17,15.9 21,22.8 17,29.7 9,29.7" fill="#b35a14"/></svg>
+  <h2 id="aboutTitle">Hexagonal Thought</h2>
+  <p>A board for connecting ideas on hexagons. Snap related ideas together, link them with lines and arrows, and gather them into named groups.</p>
+  <p class="fine">Prototype · version 30 · November 2026<br>Boards are saved only in this browser. Use File &gt; Export board file to keep a copy.</p>
+</div>
+
+<div id="editmenu" class="panel menu" hidden role="menu" aria-label="Edit">
+  <button id="btnUndo" role="menuitem" disabled>Undo <span class="kbd" id="undoKey"></span></button>
+  <div class="sepx"></div>
+  <button id="btnGroup" role="menuitem" title="Put the selected hexagons in a group (Shift-click to select several)" disabled>Group</button>
+  <button id="btnDel" role="menuitem" class="warn" title="Delete the selected hexagons (Delete key)" disabled>Delete hexagon</button>
+</div>
+
+<div id="optionsmenu" class="panel menu" hidden role="menu" aria-label="Options">
+  <button id="btnBg" role="menuitem" aria-expanded="false" aria-controls="bgmenu"><span class="chk" aria-hidden="true"></span>Background…</button>
+  <div class="sepx"></div>
+  <!-- BJ: on/off switches, saved with the board. -->
+  <button id="optGrid" role="menuitemcheckbox" aria-checked="true"><span class="chk" aria-hidden="true">✓</span>Show grid</button>
+  <button id="optSound" role="menuitemcheckbox" aria-checked="true" title="Play a chime when the timer reaches zero"><span class="chk" aria-hidden="true">✓</span>Timer sound</button>
+  <button id="optLock" role="menuitemcheckbox" aria-checked="false" title="Stop changes to the board. You can still pan, zoom, use the timer and export."><span class="chk" aria-hidden="true">✓</span>Lock board</button>
+</div>
+
+<div id="rail" class="panel" role="toolbar" aria-orientation="vertical" aria-label="Tools">
+  <button id="toolSelect" aria-pressed="true" title="Select and move (V)">
+    <svg viewBox="0 0 30 30"><path class="ico" d="M9 5 L9 24 L14 19 L18 27 L21 25.5 L17 18 L24 18 Z"/></svg>Select</button>
+  <button id="railHex" title="Drag onto the board to add a hexagon, or click to add one in the middle">
+    <svg viewBox="0 0 30 30"><polygon class="hexico" points="8.5,3.7 21.5,3.7 28,15 21.5,26.3 8.5,26.3 2,15"/></svg>Hexagon</button>
+  <button id="toolLink" aria-pressed="false" title="Drag onto the board to lay down a loose line, or click to turn on the Link tool (L)">
+    <svg viewBox="0 0 30 30"><circle class="ico" cx="7" cy="23" r="3.5"/><circle class="ico" cx="23" cy="7" r="3.5"/><line class="ico" x1="9.5" y1="20.5" x2="20.5" y2="9.5"/></svg>Link</button>
+  <button id="railStar" title="Drag a foil star onto a hexagon or a line, or click to put one on the selected hexagon"><svg viewBox="0 0 30 30" id="railStarIco"></svg>Star</button>
+  <button id="railNote" title="Drag onto the board to add a sticky note, or click to add one in the middle">
+    <svg viewBox="0 0 30 30"><path class="noteico" d="M5 5h20v14l-6 6H5z"/><path class="notefold" d="M25 19h-6v6"/></svg>Note</button>
+</div>
+<svg id="ghost" hidden><polygon/></svg>
+<svg id="ghostline" hidden></svg>
+
+<div id="linkmenu" class="panel" hidden role="menu" aria-label="Line options">
+  <div class="lm-title">Line</div>
+  <textarea id="linkNote" class="notebox" rows="2" maxlength="300" placeholder="Add a note (optional)" aria-label="Note on this line"></textarea>
+  <div class="sepx"></div>
+  <button data-opt="line" role="menuitemradio"><svg viewBox="0 0 34 12"><line x1="2" y1="6" x2="32" y2="6"/></svg>Plain line</button>
+  <button data-opt="toB" role="menuitemradio"><svg viewBox="0 0 34 12"><line x1="2" y1="6" x2="26" y2="6"/><path d="M24 1 L33 6 L24 11 Z"/></svg><span></span></button>
+  <button data-opt="toA" role="menuitemradio"><svg viewBox="0 0 34 12"><line x1="8" y1="6" x2="32" y2="6"/><path d="M10 1 L1 6 L10 11 Z"/></svg><span></span></button>
+  <button data-opt="both" role="menuitemradio"><svg viewBox="0 0 34 12"><line x1="8" y1="6" x2="26" y2="6"/><path d="M10 1 L1 6 L10 11 Z M24 1 L33 6 L24 11 Z"/></svg>Arrows both ways</button>
+  <div class="sepx"></div>
+  <button data-opt="straight" id="btnStraight">Straighten line</button>
+  <button data-opt="delete" class="warn">Delete line</button>
+</div>
+
+<div id="groupmenu" class="panel" hidden role="dialog" aria-label="Group options">
+  <label for="groupName">Group name (optional)</label>
+  <input id="groupName" type="text" placeholder="Untitled group" maxlength="60" autocomplete="off">
+  <label>Outline colour</label>
+  <div id="gswatches"></div>
+  <button id="btnUngroup" class="warn" style="text-align:left">Ungroup</button>
+</div>
+
+<div id="edgemenu" class="panel" hidden role="dialog" aria-label="Shared edge note">
+  <div class="lm-title">Shared edge</div>
+  <textarea id="edgeNote" class="notebox" rows="3" maxlength="300" placeholder="Why do these two connect? (optional)" aria-label="Note on this shared edge"></textarea>
+  <button id="btnEdgeNoteDel" class="warn" style="text-align:left">Delete note</button>
+</div>
+
+<div id="colorpop" class="panel" hidden role="dialog" aria-label="Hexagon colour and picture">
+  <span id="swatchrow"></span>
+  <div class="sep"></div>
+  <button id="btnImg" class="popbtn" title="Add a picture to this hexagon">Add image</button>
+  <button id="btnNoImg" class="popbtn" title="Remove the picture from this hexagon">Remove image</button>
+  <div class="sep"></div>
+  <button id="btnPopDel" class="popbtn warn" title="Delete this hexagon">Delete hexagon</button>
+</div>
+
+<div id="bgmenu" class="panel" hidden role="dialog" aria-label="Board background">
+  <div class="lm-title">Background</div>
+  <div id="bgchoices"></div>
+</div>
+
+<div id="filemenu" class="panel menu" hidden role="menu" aria-label="File">
+  <button id="btnNew" role="menuitem" title="Clear everything, title included">New board</button>
+  <button id="btnRestart" role="menuitem" title="Keep the title, background and timer; clear the board to one empty hexagon">Start over</button>
+  <button id="btnImport" role="menuitem">Import board file…</button>
+  <div class="sepx"></div>
+  <button id="btnPdf" role="menuitem">Export as PDF</button>
+  <button id="btnDownload" role="menuitem">Export board file (.json)</button>
+  <button id="btnCopy" role="menuitem">Copy board to clipboard</button>
+</div>
+
+<div id="zoombar" class="panel">
+  <button id="btnZoomOut" aria-label="Zoom out">−</button>
+  <span id="zoomlabel">100%</span>
+  <button id="btnZoomIn" aria-label="Zoom in">+</button>
+  <button id="btnFit">Fit</button>
+</div>
+
+<div id="help" class="panel" hidden role="dialog" aria-labelledby="helpTitle">
+  <div class="help-head"><h2 id="helpTitle">How to use</h2><button id="btnHideHelp" aria-label="Close help">×</button></div>
+  <div class="help-body">
+    <section><h3>Hexagons</h3><ul>
+      <li>Drag the <b>Hexagon</b> from the left bar onto the board.</li>
+      <li><b>Click</b> a hexagon to choose its colour. If several hexagons are selected, click any one of them to colour them all. <b>Double-click</b> a hexagon to write in it.</li>
+      <li>Click a hexagon and choose <b>Add image</b>, or drop an image file on it, to add a picture. The same place lets you change or remove it.</li>
+    </ul></section>
+    <section><h3>Snapping and moving</h3><ul>
+      <li>Drop a hexagon next to another and it snaps edge to edge. Glowing edges show what will snap before you let go.</li>
+      <li>Dragging a snapped hexagon moves its whole cluster.</li>
+      <li>To pull one out, <b>press and hold</b> it, then drag. To pull out several, select them first, then press and hold one.</li>
+    </ul></section>
+    <section><h3>Selecting several</h3><ul>
+      <li>Mouse: <b>Shift-click</b> each hexagon.</li>
+      <li>Tablet: hold one hexagon with a finger and <b>tap</b> the others.</li>
+    </ul></section>
+    <section><h3>Links</h3><ul>
+      <li>Move the pointer toward the edge of a hexagon and a round handle appears there. Drag from the handle to another hexagon to link them. With the <b>Link</b> tool on, you can also drag from anywhere on a hexagon (this is the way to link on a tablet).</li>
+      <li>Drag the <b>Link</b> button onto the board to lay down a loose line. Drag each end onto a hexagon to attach it. Drag an end off into empty space to detach it again. A line with both ends loose can be dragged by its middle.</li>
+      <li><b>Click a line</b> to choose a plain line or arrows, add a note, or delete it. Drag either end dot to another edge. Drag the dot in the middle to bend the line into a curve.</li>
+    </ul></section>
+    <section><h3>Notes</h3><ul>
+      <li><b>Click the gap</b> between two snapped hexagons to note why they connect.</li>
+      <li>A round handle marks a note. Click it to read or edit the note.</li>
+    </ul></section>
+    <section><h3>Stars</h3><ul>
+      <li>Drag <b>Star</b> from the left bar onto a hexagon or a line. The star sticks to it and moves with it. Click <b>Star</b> to put one on the selected hexagon.</li>
+      <li>Drag a star to move it. <b>Click</b> a star to change its colour or remove it.</li>
+    </ul></section>
+    <section><h3>Sticky notes</h3><ul>
+      <li>Drag <b>Note</b> from the bottom of the left bar onto the board, or click it to add one in the middle.</li>
+      <li>Drag a note to move it. Drag its bottom-right corner to resize it.</li>
+      <li><b>Click</b> a note to change its colour or delete it. <b>Double-click</b> it to write.</li>
+    </ul></section>
+    <section><h3>Groups</h3><ul>
+      <li>Select several hexagons, then choose <b>Edit</b> &gt; <b>Group</b>.</li>
+      <li>Drag a group by its label. Click the label to name it, change its colour, or ungroup.</li>
+    </ul></section>
+    <section><h3>Getting around</h3><ul>
+      <li>Drag empty space to pan. Scroll or pinch to zoom. <b>Fit</b> shows the whole board.</li>
+      <li><b>Options</b> &gt; <b>Background</b> changes the colour behind the board. <b>Show grid</b> hides or shows the dots, and <b>Timer sound</b> turns the chime on or off.</li>
+      <li><b>Options</b> &gt; <b>Lock board</b> stops changes while you present. You can still pan, zoom, use the timer and export. Click <b>Locked</b> in the menu bar to unlock.</li>
+    </ul></section>
+    <section><h3>Saving and sharing</h3><ul>
+      <li><b>Edit</b> &gt; <b>Undo</b> (or ⌘Z / Ctrl+Z) steps back through your recent changes.</li>
+      <li>Click <b>Untitled board</b> at the top of the board to give it a title.</li>
+      <li>Set a timer with the arrow beside <b>Timer</b> at the right of the menu bar. Click the time to start or pause it. The timer's length is saved with the board.</li>
+      <li>The board saves itself in this browser as you work.</li>
+      <li><b>File</b> &gt; <b>Start over</b> clears the board to one empty hexagon but keeps the title and timer. <b>New board</b> clears the title too.</li>
+      <li><b>File</b> &gt; <b>Export as PDF</b> makes a one-page PDF of the whole board, ready to print or share.</li>
+      <li><b>File</b> &gt; <b>Export board file</b> saves a copy you can open again later with <b>File</b> &gt; <b>Import board file</b>.</li>
+    </ul></section>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileBoard" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+const R = 90;                     // hexagon circumradius in world units (fixed size)
+const W = Math.sqrt(3) * R;       // hexagon width (flat side to flat side)
+const GAP = 10.5;                 // space left between snapped hexagons (BJ: 25% narrower than the first 14px)
+const D = W + GAP;                // centre-to-centre distance of snapped neighbours
+const H = W;                      // flat-topped: box is 2R wide and W tall
+const BW = 2 * R;
+const SNAP = R * 0.375;           // how close a drop must be to a free neighbour slot to snap (BJ halved it)
+const STORE_KEY = 'hexthought.board.v2';  // v3 boards (with groups) load fine under this key
+const COLORS = 7;   // BJ added a deep yellow (c6); it takes dark text, since white would not be readable on it
+const DARK_TEXT_FILLS = new Set([6]);
+
+const $ = id => document.getElementById(id);
+const viewport = $('viewport'), world = $('world'), tilesEl = $('tiles'), seamsEl = $('seams'), linkG = $('linkg');
+
+let board = { tiles: [], links: [], groups: [], edgeNotes: [], view: { x: 0, y: 0, s: 1 } };
+let selGroup = null;    // id of the selected group, if any
+const GCOLORS = 6;
+let selLink = null;     // id of the selected link, if any
+let selected = new Set();
+let editingId = null;
+let nextId = 1;
+const nodes = new Map();          // tile id -> DOM element
+
+/* ---------- geometry ---------- */
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const touching = (a, b) => !!(a && b) && Math.abs(dist(a, b) - D) < 3;
+const axial = (q, r) => ({ x: D * Math.sqrt(3) / 2 * q, y: D * (r + q / 2) });
+const toWorld = (sx, sy) => ({ x: (sx - board.view.x) / board.view.s, y: (sy - board.view.y) / board.view.s });
+const byId = id => board.tiles.find(t => t.id === id);
+
+function freeSlotsNear(t, others) {
+  const slots = [];
+  for (const o of others) {
+    if (dist(o, t) > D * 2.2) continue;
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3 + Math.PI / 6;   // flat-top neighbours sit at 30°, 90°, 150°…
+      const s = { x: o.x + D * Math.cos(a), y: o.y + D * Math.sin(a) };
+      if (!others.some(q => dist(q, s) < W * 0.5)) slots.push(s);
+    }
+  }
+  return slots;
+}
+
+/* ---------- isometric grid (BJ) ----------
+   Triangle lattice of side GRID_A = D/√3. Every point of it can hold a hexagon centre, and a hexagon there has its corners on lattice points too.
+   Neighbour slots (distance D) are lattice points, so snapped clusters stay on the grid. */
+const GRID_A = D / Math.sqrt(3), GRID_H = GRID_A * Math.sqrt(3) / 2;
+function gridSpots(p, n = 3) {
+  const j0 = Math.round(p.y / GRID_H), i0 = Math.round(p.x / GRID_A - j0 / 2), out = [];
+  for (let j = j0 - n; j <= j0 + n; j++) for (let i = i0 - n; i <= i0 + n; i++) {
+    const x = (i + j / 2) * GRID_A, y = j * GRID_H;
+    out.push({ x, y, d: Math.hypot(x - p.x, y - p.y) });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+// Move a rigid group onto the grid: the nearest lattice spot where no member overlaps or touches a hexagon outside the group.
+function gridSettle(group, others) {
+  const a = group[0];
+  for (const sp of gridSpots(a)) {
+    const dx = sp.x - a.x, dy = sp.y - a.y;
+    const ok = group.every(g => others.every(o => { const d = Math.hypot(o.x - g.x - dx, o.y - g.y - dy); return d >= W * 0.9 && Math.abs(d - D) >= 3; }));
+    if (!ok) continue;
+    group.forEach(g => { g.x += dx; g.y += dy; const q = gridSpots(g, 1)[0]; if (q.d < 3) { g.x = q.x; g.y = q.y; } });
+    return Math.hypot(dx, dy) > 0.01;
+  }
+  return false;
+}
+const onGrid = t => gridSpots(t, 1)[0].d < 0.01;
+// Put every cluster onto the grid (older boards, and hexagons that links pulled along). Returns the hexagons that moved.
+function gridSettleAll() {
+  const seen = new Set(), moved = [];
+  for (const t of board.tiles) {
+    if (seen.has(t.id)) continue;
+    const ids = clusterOf(t, board.tiles); ids.forEach(id => seen.add(id));
+    const group = board.tiles.filter(o => ids.has(o.id));
+    if (group.every(onGrid)) continue;
+    if (gridSettle(group, board.tiles.filter(o => !ids.has(o.id)))) moved.push(...group);
+  }
+  return moved;
+}
+
+// Snap a dropped tile to the nearest free edge slot of a nearby tile.
+// If the drop overlaps another tile, it always moves to the nearest free slot.
+function snapTile(t) {
+  const others = board.tiles.filter(o => o !== t);
+  const overlapping = others.some(o => dist(o, t) < W * 0.9);
+  let best = null, bd = Infinity;
+  for (const s of freeSlotsNear(t, others)) {
+    const d = dist(s, t);
+    if (d < bd) { bd = d; best = s; }
+  }
+  if (best && (bd < SNAP || overlapping)) { t.x = best.x; t.y = best.y; }
+  else gridSettle([t], others);
+}
+
+// Snap a dropped group (a cluster, or one hexagon) as a single rigid piece.
+// It takes the smallest shift that puts any member into a free edge slot without any member overlapping another hexagon.
+function snapGroup(group) {
+  const pick = snapOffset(group);
+  if (pick) group.forEach(g => { g.x += pick.dx; g.y += pick.dy; });
+  else { const inGroup = new Set(group); gridSettle(group, board.tiles.filter(t => !inGroup.has(t))); }
+}
+// The shift a drop would snap by right now, or null (used for the drop and for the glow preview while dragging).
+function snapOffset(group) {
+  const inGroup = new Set(group), others = board.tiles.filter(t => !inGroup.has(t));
+  const clear = (dx, dy) => group.every(g => others.every(o => Math.hypot(o.x - g.x - dx, o.y - g.y - dy) >= W * 0.9));
+  const cands = [];
+  for (const g of group) for (const sl of freeSlotsNear(g, others)) cands.push({ dx: sl.x - g.x, dy: sl.y - g.y, d: Math.hypot(sl.x - g.x, sl.y - g.y) });
+  cands.sort((a, b) => a.d - b.d);
+  const overlapping = !clear(0, 0);
+  return cands.find(c => (c.d < SNAP || overlapping) && clear(c.dx, c.dy)) || null;
+}
+// While dragging: outline where the hexagons will land and glow every pair of edges that will snap together.
+function renderSnapPreview(group) {
+  const el = $('snapglow');
+  if (!group) { el.innerHTML = ''; return; }
+  const pick = snapOffset(group);
+  if (!pick) { el.innerHTML = ''; return; }
+  const inGroup = new Set(group), others = board.tiles.filter(t => !inGroup.has(t));
+  let ghosts = '', glows = '';
+  const u = t => [Math.cos(t), Math.sin(t)];
+  for (const g of group) {
+    const p = { x: g.x + pick.dx, y: g.y + pick.dy };
+    ghosts += `<polygon class="ghost" points="${ptsAttr(hexPts(p.x, p.y, R))}"/>`;
+    for (const o of others) {
+      if (Math.abs(dist(p, o) - D) > 3) continue;
+      const th = Math.atan2(o.y - p.y, o.x - p.x);
+      for (const [c, a] of [[p, th], [o, th + Math.PI]]) {
+        const [x1, y1] = [c.x + R * u(a - Math.PI / 6)[0], c.y + R * u(a - Math.PI / 6)[1]];
+        const [x2, y2] = [c.x + R * u(a + Math.PI / 6)[0], c.y + R * u(a + Math.PI / 6)[1]];
+        glows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      }
+    }
+  }
+  el.innerHTML = ghosts + glows;
+}
+
+/* ---------- rendering ---------- */
+const HEX_POINTS = [[R/2,0],[1.5*R,0],[2*R,H/2],[1.5*R,H],[R/2,H],[0,H/2]].map(p => p.join(',')).join(' ');
+const ringPts = off => { const r = R + off / Math.cos(Math.PI / 6); return [0,1,2,3,4,5].map(k => [R + r * Math.cos(k * Math.PI / 3), H / 2 + r * Math.sin(k * Math.PI / 3)].map(v => v.toFixed(2)).join(',')).join(' '); };
+const RING_IN = ringPts(0), RING_OUT = ringPts(4.25);
+
+// BJ: one text size and weight in every hexagon, with a 70-character limit so it always fits.
+// Only text written before the limit existed, or a single very long word, falls back to the small size.
+const TEXT_MAX = 70;
+function textSize(s) {
+  const longest = Math.max(...s.split(/\s+/).map(w => w.length));
+  return s.length <= TEXT_MAX && longest <= 13 ? 's2' : 's3';
+}
+
+function buildTile(t) {
+  let el = nodes.get(t.id);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'tile';
+    el.dataset.id = t.id;
+    el.style.width = BW + 'px'; el.style.height = H + 'px';
+    tilesEl.appendChild(el);
+    nodes.set(t.id, el);
+  }
+  const mode = t.img && t.text ? 'both' : t.img ? 'img-only' : 'text-only';
+  const editing = editingId === t.id;
+  el.innerHTML =
+    `<svg class="shape" viewBox="0 0 ${BW} ${H}" width="${BW}" height="${H}"><polygon class="base" points="${HEX_POINTS}" fill="var(--c${t.color || 0})"/><polygon class="ring out" points="${RING_OUT}"/><polygon class="ring in" points="${RING_IN}"/></svg>` +
+    `<div class="content ${editing && t.img ? 'both' : mode}"></div>`;
+  const c = el.querySelector('.content');
+  if (t.img) { const img = new Image(); img.src = t.img; img.alt = ''; c.appendChild(img); }
+  if (editing) {
+    const ta = document.createElement('textarea');
+    ta.id = 'edit-' + t.id;
+    ta.value = (t.text || '').slice(0, Math.max(TEXT_MAX, (t.text || '').length));
+    ta.maxLength = Math.max(TEXT_MAX, (t.text || '').length);   // older, longer text is kept, but can't grow
+    ta.setAttribute('aria-label', 'Hexagon text, up to 70 characters');
+    // A small counter appears near the limit.
+    const cnt = document.createElement('div'); cnt.className = 'count'; cnt.setAttribute('aria-live', 'polite');
+    const upd = () => { const n = ta.value.length; cnt.textContent = n >= TEXT_MAX - 15 ? `${n}/${TEXT_MAX}` : ''; cnt.classList.toggle('full', n >= TEXT_MAX); };
+    ta.addEventListener('input', upd); upd();
+    el.appendChild(cnt);
+    ta.addEventListener('blur', () => finishEdit());
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); ta.blur(); }
+      e.stopPropagation();
+    });
+    ta.addEventListener('pointerdown', e => e.stopPropagation());
+    c.appendChild(ta);
+  } else if (t.text || !t.img) {
+    const d = document.createElement('div');
+    d.className = 'text ' + (t.text ? textSize(t.text) : 'placeholder');
+    d.textContent = t.text || '';
+    c.appendChild(d);
+  }
+  el.classList.toggle('selected', selected.has(t.id));
+  el.classList.toggle('colored', (t.color || 0) > 0);
+  el.classList.toggle('lightfill', DARK_TEXT_FILLS.has(t.color || 0));
+  placeTile(t);
+}
+
+function placeTile(t) {
+  const el = nodes.get(t.id);
+  if (el) el.style.transform = `translate(${t.x - R}px, ${t.y - H / 2}px)`;
+}
+
+/* ---------- groups ----------
+   The outline is a band centred on the outer boundary of the group's hexagons:
+   (hexagons grown by B_OUT) minus (the hexagons themselves, plus bridges across gaps shared by two members). */
+// BJ: the outline is as thick as the gap between snapped hexagons, and sits just outside the hexagons' edges.
+const B_OUT = GAP / Math.cos(Math.PI / 6);   // corner-radius growth that gives a GAP-wide band along each edge
+const hexPts = (x, y, r) => [0, 1, 2, 3, 4, 5].map(i => { const a = (60 * i) * Math.PI / 180; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
+const ptsAttr = ps => ps.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+// Every set of three hexagons that all touch each other (they meet around one small gap triangle).
+function triples(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    if (!touching(list[i], list[j])) continue;
+    for (let k = j + 1; k < list.length; k++) if (touching(list[i], list[k]) && touching(list[j], list[k])) out.push([list[i], list[j], list[k]]);
+  }
+  return out;
+}
+function renderGroups() {
+  let defs = '', bands = '', labels = '';
+  for (const g of board.groups) {
+    const ms = g.members.map(byId).filter(Boolean);
+    if (!ms.length) continue;
+    const col = `var(--g${g.color || 0})`;
+    let white = '', black = '';
+    for (const m of ms) { white += `<polygon points="${ptsAttr(hexPts(m.x, m.y, R + B_OUT))}"/>`; black += `<polygon points="${ptsAttr(hexPts(m.x, m.y, R))}"/>`; }
+    for (let i = 0; i < ms.length; i++) {
+      for (let j = i + 1; j < ms.length; j++) {
+        const a = ms[i], b = ms[j];
+        if (Math.abs(dist(a, b) - D) > 3) continue;
+        const th = Math.atan2(b.y - a.y, b.x - a.x), r = R + 0.5, u = t => [Math.cos(t), Math.sin(t)];
+        const q = [[a, th - Math.PI / 6], [a, th + Math.PI / 6], [b, th + Math.PI - Math.PI / 6], [b, th + Math.PI + Math.PI / 6]]
+          .map(([c, t]) => [c.x + r * u(t)[0], c.y + r * u(t)[1]]);
+        black += `<polygon points="${ptsAttr(q)}"/>`;
+      }
+    }
+    for (const [a, b, c] of triples(ms)) black += `<polygon points="${ptsAttr([[a.x, a.y], [b.x, b.y], [c.x, c.y]])}"/>`;
+    const xs = ms.map(m => m.x), ys = ms.map(m => m.y);
+    const bx = Math.min(...xs) - R - 40, by = Math.min(...ys) - R - 40, bw = Math.max(...xs) - Math.min(...xs) + 2 * R + 80, bh = Math.max(...ys) - Math.min(...ys) + 2 * R + 80;
+    defs += `<mask id="gm${g.id}" maskUnits="userSpaceOnUse" x="${bx}" y="${by}" width="${bw}" height="${bh}"><g fill="#fff">${white}</g><g fill="#000">${black}</g></mask>`;
+    bands += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${col}" mask="url(#gm${g.id})"/>`;
+    const top = ms.reduce((a, b) => (b.y < a.y - 1 || (Math.abs(b.y - a.y) <= 1 && b.x < a.x)) ? b : a);
+    const name = g.name ? escapeHtml(g.name) : 'Name this group';
+    labels += `<div class="glabel${g.name ? '' : ' unnamed'}${g.id === selGroup ? ' sel' : ''}" data-group="${g.id}" style="--gc:${col};left:${top.x}px;top:${top.y - H / 2 - GAP - 6}px" title="Drag to move the group. Click to rename or recolour.">${name}</div>`;
+  }
+  $('gdefs').innerHTML = defs; $('gbands').innerHTML = bands; $('glabels').innerHTML = labels;
+}
+const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function makeGroup() {
+  const ids = [...selected];
+  if (!ids.length) return;
+  // A hexagon belongs to one group at a time: grouping takes it out of any other group.
+  board.groups.forEach(g => g.members = g.members.filter(id => !selected.has(id)));
+  board.groups = board.groups.filter(g => g.members.length);
+  const used = new Set(board.groups.map(g => g.color));
+  let color = 0; while (used.has(color) && color < GCOLORS - 1) color++;
+  const g = { id: String(nextId++), name: '', color, members: ids };
+  board.groups.push(g);
+  selected.clear(); selGroup = g.id; renderAll(); save();
+  openGroupMenu(g);
+}
+function openGroupMenu(g) {
+  const m = $('groupmenu'), lab = document.querySelector(`.glabel[data-group="${g.id}"]`);
+  $('groupName').value = g.name || '';
+  $('gswatches').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (g.color || 0))));
+  m.hidden = false;
+  const r = lab ? lab.getBoundingClientRect() : { left: innerWidth / 2, bottom: innerHeight / 2 };
+  const mr = m.getBoundingClientRect();
+  m.style.left = Math.max(16, Math.min(r.left, innerWidth - mr.width - 16)) + 'px';
+  m.style.top = Math.max(16, Math.min(r.bottom + 8, innerHeight - mr.height - 16)) + 'px';
+  $('groupName').focus();
+}
+function closeGroupMenu() { $('groupmenu').hidden = true; }
+
+/* ---------- notes on links and shared edges ---------- */
+const pairKey = (a, b) => a < b ? [a, b] : [b, a];
+function edgeNoteFor(a, b) { const [x, y] = pairKey(a, b); return board.edgeNotes.find(n => n.a === x && n.b === y); }
+let selEdge = null;       // [a, b] of the shared edge whose menu is open
+function renderNotes() {
+  let html = '';
+  // A note shows only as a small handle; clicking it opens the note.
+  const chip = (key, cls, x, y, text) => {
+    html += `<button class="note ${cls}" data-note="${key}" title="${escapeHtml(text)}" aria-label="Show note" style="left:${x}px;top:${y}px">` +
+            `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg></button>`;
+  };
+  for (const l of board.links) {
+    if (!l.note) continue;
+    const ends = linkEnds(l);
+    if (!ends) continue;
+    const c = linkCurve(l, ends);
+    chip('l' + l.id, 'link', c.midX, c.midY, l.note);
+  }
+  for (const n of board.edgeNotes) {
+    const a = byId(n.a), b = byId(n.b);
+    if (!touching(a, b)) continue;   // hidden mid-drag; deleted on drop if they stay apart
+    chip('e' + n.a + '|' + n.b, 'edge', (a.x + b.x) / 2, (a.y + b.y) / 2, n.note);
+  }
+  $('notes').innerHTML = html;
+}
+// BJ's rule: an edge note is deleted when its two hexagons are pulled apart.
+function pruneEdgeNotes() {
+  const n = board.edgeNotes.length;
+  board.edgeNotes = board.edgeNotes.filter(e => e.note && touching(byId(e.a), byId(e.b)));
+  if (board.edgeNotes.length !== n) renderNotes();
+}
+function openEdgeMenu(a, b, sx, sy) {
+  selEdge = pairKey(a, b);
+  const n = edgeNoteFor(a, b), m = $('edgemenu');
+  $('edgeNote').value = n ? n.note : '';
+  $('btnEdgeNoteDel').disabled = !n;
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(16, Math.min(sx + 12, innerWidth - r.width - 16)) + 'px';
+  m.style.top = Math.max(16, Math.min(sy + 12, innerHeight - r.height - 16)) + 'px';
+  setTimeout(() => $('edgeNote').focus(), 0);
+}
+function closeEdgeMenu() { $('edgemenu').hidden = true; selEdge = null; }
+
+function renderSeams() {
+  let html = '';
+  const ts = board.tiles;
+  for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+    const a = ts[i], b = ts[j];
+    if (!touching(a, b)) continue;
+    // The gap between two snapped hexagons is a thin strip from one hexagon's facing edge to the other's.
+    const th = Math.atan2(b.y - a.y, b.x - a.x), u = t => [Math.cos(t), Math.sin(t)];
+    const q = [[a, th - Math.PI / 6], [a, th + Math.PI / 6], [b, th + Math.PI - Math.PI / 6], [b, th + Math.PI + Math.PI / 6]]
+      .map(([c, t]) => [c.x + R * u(t)[0], c.y + R * u(t)[1]]);
+    html += `<polygon class="gap" data-ea="${a.id}" data-eb="${b.id}" points="${ptsAttr(q)}"/>`;
+  }
+  for (const tri of triples(ts)) {
+    const gx = (tri[0].x + tri[1].x + tri[2].x) / 3, gy = (tri[0].y + tri[1].y + tri[2].y) / 3;
+    const pts = tri.map(t => { const d = Math.hypot(gx - t.x, gy - t.y); return [t.x + (gx - t.x) / d * R, t.y + (gy - t.y) / d * R]; });
+    html += `<polygon class="gap corner" points="${ptsAttr(pts)}"/>`;
+  }
+  seamsEl.innerHTML = html;
+  renderGroups();
+  renderNotes();
+}
+
+// Distance from a hexagon's centre to its boundary in direction th (flat-top: edge normals at 30° + k·60°).
+function edgeDist(th) {
+  const t = th - Math.PI / 6;
+  let a = ((t % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3);
+  if (a > Math.PI / 6) a -= Math.PI / 3;
+  return (W / 2) / Math.cos(a);
+}
+/* ---------- connection handles ----------
+   Each hexagon has six handles, one at the middle of each edge (side k faces 30° + k·60°).
+   A link end attached to a side stays on that side; an end with no side faces the other hexagon. */
+const sideAngle = k => Math.PI / 6 + k * Math.PI / 3;
+const sidePoint = (t, k, out = 0) => { const a = sideAngle(k), r = W / 2 + out; return [t.x + r * Math.cos(a), t.y + r * Math.sin(a)]; };
+const nearestSide = (t, x, y) => ((Math.round((Math.atan2(y - t.y, x - t.x) - Math.PI / 6) / (Math.PI / 3)) % 6) + 6) % 6;
+// A side that is snapped against a neighbour has no handle.
+const sideFree = (t, k) => { const [x, y] = sidePoint(t, k, W / 2 + GAP); return !board.tiles.some(o => o !== t && Math.hypot(o.x - x, o.y - y) < 6); };  // neighbour centre would be D away
+// BJ: a line can have loose ends (pa / pb, world points) that are not attached to any hexagon.
+const edgeToward = (t, k, x, y) => { if (k != null) return sidePoint(t, k, 4); const th = Math.atan2(y - t.y, x - t.x); return [t.x + Math.cos(th) * (edgeDist(th) + 4), t.y + Math.sin(th) * (edgeDist(th) + 4)]; };
+function linkEnds(l) {
+  const a = byId(l.a), b = byId(l.b);
+  if (!a || !b) {
+    if ((!a && !l.pa) || (!b && !l.pb)) return null;
+    const pa0 = a ? null : [l.pa.x, l.pa.y], pb0 = b ? null : [l.pb.x, l.pb.y];
+    const pa = pa0 || edgeToward(a, l.sa, pb0[0], pb0[1]);
+    const pb = pb0 || edgeToward(b, l.sb, pa[0], pa[1]);
+    return [pa, pb];
+  }
+  if (dist(a, b) < D * 1.05) return null; // touching hexagons: the shared edge already shows the connection
+  // An end that isn't fixed to a side leaves its hexagon toward the curve's control point (straight line: toward the other hexagon).
+  const c = linkCurve(l, [[a.x, a.y], [b.x, b.y]]);
+  const ta = Math.atan2(c.cy - a.y, c.cx - a.x), tb = Math.atan2(c.cy - b.y, c.cx - b.x);
+  const pa = l.sa != null ? sidePoint(a, l.sa, 4) : [a.x + Math.cos(ta) * (edgeDist(ta) + 4), a.y + Math.sin(ta) * (edgeDist(ta) + 4)];
+  const pb = l.sb != null ? sidePoint(b, l.sb, 4) : [b.x + Math.cos(tb) * (edgeDist(tb) + 4), b.y + Math.sin(tb) * (edgeDist(tb) + 4)];
+  return [pa, pb];
+}
+// BJ: a line can bend. l.bend is how far (world units) the middle of the curve sits from the middle of the straight line, measured
+// along the line's left-hand normal, so the curve keeps its shape as the hexagons move. Drawn as a quadratic curve through that point.
+function linkCurve(l, ends) {
+  const [[x1, y1], [x2, y2]] = ends, len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const nx = -(y2 - y1) / len, ny = (x2 - x1) / len, b = l.bend || 0;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return { x1, y1, x2, y2, nx, ny, mx, my, midX: mx + nx * b, midY: my + ny * b, cx: mx + nx * 2 * b, cy: my + ny * 2 * b };
+}
+const curveD = c => `M${c.x1} ${c.y1} Q${c.cx} ${c.cy} ${c.x2} ${c.y2}`;
+let hoverTile = null;   // hexagon the pointer is near
+let hoverPt = null;     // pointer position in world units while hovering
+const HANDLE_NEAR = 44; // screen pixels: how close the pointer must be to an edge handle
+let hotHandle = null;   // {tile, side} the pointer is over during a link drag
+function renderHandles() {
+  let html = '';
+  const show = new Set();
+  // BJ: a handle appears only when the pointer comes close to that edge, in any tool.
+  if (hoverTile && !gesture) show.add(hoverTile);
+  if (gesture && (gesture.type === 'link' || gesture.type === 'relink') && hotHandle) show.add(hotHandle.tile);
+  const near = HANDLE_NEAR / board.view.s;
+  for (const t of show) for (let k = 0; k < 6; k++) {
+    if (!sideFree(t, k)) continue;
+    const [x, y] = sidePoint(t, k);
+    const hot = hotHandle && hotHandle.tile === t && hotHandle.side === k;
+    if (!hot && !(hoverPt && Math.hypot(x - hoverPt.x, y - hoverPt.y) < near)) continue;
+    html += `<circle class="h${hot ? ' hot' : ''}" data-ht="${t.id}" data-hs="${k}" cx="${x}" cy="${y}" r="${hot ? 9 : 7}"/>`;
+  }
+  const l = selLink && board.links.find(x => x.id === selLink), ends = l && linkEnds(l);
+  if (ends && !(gesture && gesture.type === 'relink')) {
+    const c = linkCurve(l, ends);
+    html += `<circle class="bend" data-bend="${l.id}" cx="${c.midX}" cy="${c.midY}" r="7"><title>Drag to bend the line</title></circle>`;
+    ends.forEach(([x, y], i) => html += `<circle class="grip" data-link="${l.id}" data-grip="${i ? 'b' : 'a'}" cx="${x}" cy="${y}" r="8"/>`);
+  }
+  // Loose ends always show a small dot you can grab.
+  for (const k of board.links) {
+    if (k === l || (gesture && gesture.type === 'relink' && gesture.link === k)) continue;
+    const e2 = (!k.a || !k.b) && linkEnds(k);
+    if (!e2) continue;
+    if (!k.a) html += `<circle class="grip loose" data-link="${k.id}" data-grip="a" cx="${e2[0][0]}" cy="${e2[0][1]}" r="6"/>`;
+    if (!k.b) html += `<circle class="grip loose" data-link="${k.id}" data-grip="b" cx="${e2[1][0]}" cy="${e2[1][1]}" r="6"/>`;
+  }
+  $('handles').innerHTML = html;
+}
+// Find the hexagon and side a link end should attach to at a world point (a handle if one is close, else the nearest free side).
+function attachAt(w, exclude) {
+  let best = null, bd = Infinity;
+  for (const t of board.tiles) {
+    if (t === exclude) continue;
+    const d = dist(t, w);
+    if (d < R * 1.35 && d < bd) { bd = d; best = t; }
+  }
+  if (!best) return null;
+  let side = nearestSide(best, w.x, w.y);
+  if (!sideFree(best, side)) {
+    let sd = Infinity, pick = null;
+    for (let k = 0; k < 6; k++) if (sideFree(best, k)) { const [x, y] = sidePoint(best, k), d = Math.hypot(x - w.x, y - w.y); if (d < sd) { sd = d; pick = k; } }
+    side = pick;
+  }
+  return { tile: best, side };
+}
+
+function renderLinks() {
+  let html = '';
+  for (const l of board.links) {
+    const ends = linkEnds(l);
+    if (!ends) continue;
+    const d = curveD(linkCurve(l, ends));
+    const sel = l.id === selLink, m = sel ? 'url(#arws)' : 'url(#arw)';
+    const end = l.style !== 'line' ? ` marker-end="${m}"` : '';
+    const start = l.style === 'both' ? ` marker-start="${m}"` : '';
+    html += `<g class="link${sel ? ' sel' : ''}" data-link="${l.id}"><path class="vis" d="${d}"${start}${end}/><path class="hit" d="${d}"/></g>`;
+  }
+  linkG.innerHTML = html;
+  renderHandles();
+  if (starEls.size || (board.stars && board.stars.length)) renderStars();   // stars ride on hexagons and lines
+}
+
+function renderAll() {
+  const ids = new Set(board.tiles.map(t => t.id));
+  for (const [id, el] of nodes) if (!ids.has(id)) { el.remove(); nodes.delete(id); }
+  board.tiles.forEach(buildTile);
+  renderSeams(); renderLinks(); renderStickies(); renderStars();
+  applyView();
+  updateToolbar();
+}
+
+let gridKey = '';
+function applyOptions() {
+  $('optGrid').setAttribute('aria-checked', String(board.grid !== false));
+  $('optSound').setAttribute('aria-checked', String(board.sound !== false));
+  $('optLock').setAttribute('aria-checked', String(!!board.locked));
+  document.body.classList.toggle('locked', !!board.locked);
+  $('lockBadge').hidden = !board.locked;
+  $('boardTitle').readOnly = !!board.locked;
+}
+function setLocked(on) {
+  if (editingId) finishEdit();
+  if (stickyEditing) document.activeElement?.blur?.();
+  board.locked = on;
+  if (on) { selected.clear(); selLink = null; selGroup = null; selSticky = null; closeColorPop(); closeLinkMenu(); closeGroupMenu(); closeEdgeMenu(); closeStickyPop(); hoverTile = null; }
+  renderAll(); save();
+  toast(on ? 'Board locked. You can still pan, zoom, use the timer and export.' : 'Board unlocked.');
+}
+let lockHintAt = 0;
+// The grid colour comes from the theme, so redraw it when the system switches between light and dark.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyView());
+function applyView() {
+  applyBg(); applyTitle(); renderTimer(); applyOptions();
+  const v = board.view;
+  world.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.s})`;
+  // Isometric grid (BJ): triangles of side GRID_A, so every snapped hexagon covers six of them and the lines run along the gaps.
+  let tw = GRID_A * v.s; while (tw < 22) tw *= 2;
+  const th = tw * Math.sqrt(3), col = getComputedStyle(viewport).getPropertyValue('--grid').trim(), key = tw.toFixed(2) + col;
+  if (board.grid === false) { if (gridKey !== 'off') { gridKey = 'off'; viewport.style.backgroundImage = 'none, linear-gradient(155deg, var(--ga), var(--gb))'; } }
+  else if (key !== gridKey) {
+    gridKey = key;
+    const L = (x1, y1, x2, y2) => `<line x1='${x1}' y1='${y1}' x2='${x2}' y2='${y2}'/>`;
+    // Round dots (BJ): zero-length dashes with round caps. The spacing divides each line exactly, so the dots line up across tiles.
+    const per = tw / Math.max(1, Math.round(tw / 8));
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${tw}' height='${th}'><g stroke='${col}' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='0 ${per.toFixed(3)}'>` +
+      L(0, 0, tw, 0) + L(0, th / 2, tw, th / 2) + L(0, th, tw, th) + L(0, 0, tw, th) + L(tw, 0, 0, th) + `</g></svg>`;
+    viewport.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}"), linear-gradient(155deg, var(--ga), var(--gb))`;
+  }
+  viewport.style.backgroundSize = `${tw}px ${th}px, 100% 100%`;
+  viewport.style.backgroundPosition = `${v.x}px ${v.y}px, 0 0`;
+  $('zoomlabel').textContent = Math.round(v.s * 100) + '%';
+}
+
+function updateToolbar() {
+  const n = selected.size;
+  const one = n === 1 ? byId([...selected][0]) : null;
+  $('btnDel').disabled = n === 0;
+  $('btnDel').textContent = n > 1 ? 'Delete hexagons' : 'Delete hexagon';
+  $('btnGroup').disabled = n < 2;
+}
+
+/* ---------- persistence ---------- */
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 250);
+}
+function flushSave() {
+  clearTimeout(saveTimer); saveTimer = null;
+  recordUndo();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...board, gap: GAP, orient: 'flat' })); }
+  catch (e) { toast('This browser has run out of room for the board. Remove some images, or export the board to keep a copy.'); }
+}
+/* ---------- undo ----------
+   BJ: Edit > Undo. Each saved change keeps a copy of the board as it was before (panning and zooming don't count). */
+const undoStack = [];
+let lastSnap = null;
+const snapOf = () => JSON.stringify({ ...board, view: undefined, grid: undefined, sound: undefined, locked: undefined });   // Options switches aren't undo steps
+function recordUndo() {
+  const now = snapOf();
+  if (lastSnap !== null && now !== lastSnap) {
+    undoStack.push(lastSnap);
+    let total = undoStack.reduce((n, x) => n + x.length, 0);
+    while (undoStack.length > 60 || (total > 40e6 && undoStack.length > 1)) total -= undoStack.shift().length;   // keep memory in check with big pictures
+  }
+  lastSnap = now;
+  updateUndo();
+}
+function updateUndo() { const b = $('btnUndo'); if (b) b.disabled = !undoStack.length; }
+function undo() {
+  if (stickyEditing) document.activeElement?.blur();
+  if (editingId) finishEdit();
+  if (saveTimer) flushSave();   // count a change made a moment ago
+  const prev = undoStack.pop();
+  if (!prev) { updateUndo(); return; }
+  const view = board.view, opts = { grid: board.grid, sound: board.sound, locked: board.locked };
+  closeColorPop(); closeStickyPop(); closeLinkMenu(); closeGroupMenu(); closeEdgeMenu();
+  adopt({ ...JSON.parse(prev), gap: GAP, orient: 'flat', view, ...opts });
+  lastSnap = snapOf();
+  renderAll();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...board, gap: GAP, orient: 'flat' })); } catch (e) { /* storage full: the board on screen is still right */ }
+  updateUndo();
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const b = JSON.parse(raw); if (b && Array.isArray(b.tiles)) return b; }
+  } catch (e) { /* storage blocked or corrupt: fall through to the sample */ }
+  return null;
+}
+function adopt(b) {
+  if (b.orient !== 'flat' && Array.isArray(b.tiles)) {
+    // Older boards used pointed-top hexagons. Turning the layout 30° keeps snapped neighbours on matching edges.
+    const c = Math.cos(Math.PI / 6), sn = Math.sin(Math.PI / 6);
+    b.tiles.forEach(t => { const x = +t.x || 0, y = +t.y || 0; t.x = x * c - y * sn; t.y = x * sn + y * c; });
+  }
+  const oldGap = b.gap === undefined ? 0 : +b.gap;
+  if (oldGap !== GAP && Array.isArray(b.tiles)) { const k = D / (W + oldGap); b.tiles.forEach(t => { t.x *= k; t.y *= k; }); }
+  board = { tiles: b.tiles.map(t => ({ id: String(t.id), x: +t.x || 0, y: +t.y || 0, text: t.text || '', img: t.img || null, color: +t.color || 0 })),
+            links: (b.links || []).map(l => ({ id: String(l.id), a: l.a == null ? null : String(l.a), b: l.b == null ? null : String(l.b),
+              pa: ptOk(l.pa), pb: ptOk(l.pb), style: ['line', 'arrow', 'both'].includes(l.style) ? l.style : 'line', note: String(l.note || ''), sa: Number.isInteger(l.sa) ? l.sa : null, sb: Number.isInteger(l.sb) ? l.sb : null, bend: isFinite(+l.bend) ? Math.max(-2000, Math.min(2000, +l.bend)) : 0 })),
+            stickies: (Array.isArray(b.stickies) ? b.stickies : []).filter(n => n && isFinite(n.x) && isFinite(n.y)).map(n => ({ id: String(n.id), x: +n.x, y: +n.y,
+              w: Math.min(STICKY_MAX, Math.max(STICKY_MIN_W, +n.w || 180)), h: Math.min(STICKY_MAX, Math.max(STICKY_MIN_H, +n.h || 180)), text: String(n.text || ''), color: (+n.color || 0) % STICKY_COLORS })),
+            edgeNotes: (b.edgeNotes || []).map(n => ({ ...((p) => ({ a: p[0], b: p[1] }))(pairKey(String(n.a), String(n.b))), note: String(n.note || '') })),
+            groups: (b.groups || []).map(g => ({ id: String(g.id), name: String(g.name || ''), color: (+g.color || 0) % GCOLORS, members: (g.members || []).map(String) })),
+            bg: Number.isInteger(b.bg) && b.bg >= 0 && b.bg < BGS.length ? b.bg : 0,
+            title: String(b.title || '').slice(0, 80),
+            timer: Number.isInteger(b.timer) && b.timer > 0 && b.timer <= 10800 ? b.timer : 0,
+            stars: (Array.isArray(b.stars) ? b.stars : []).filter(x => x && ['tile', 'link', 'free'].includes(x.kind)).map(x => ({ id: String(x.id), kind: x.kind,
+              ref: x.ref == null ? null : String(x.ref), dx: +x.dx || 0, dy: +x.dy || 0, t: Math.min(1, Math.max(0, +x.t || 0)), x: +x.x || 0, y: +x.y || 0,
+              color: (+x.color || 0) % FOILS.length, rot: Math.max(-45, Math.min(45, Math.round(+x.rot || 0))) })),
+            grid: b.grid !== false, sound: b.sound !== false, locked: b.locked === true,
+            view: b.view && isFinite(b.view.s) ? b.view : { x: 0, y: 0, s: 1 } };
+  gridSettleAll();
+  board.links = board.links.filter(l => (byId(l.a) || (l.a == null && l.pa)) && (byId(l.b) || (l.b == null && l.pb)) && !touching(byId(l.a), byId(l.b)));
+  board.groups.forEach(g => g.members = g.members.filter(id => byId(id)));
+  board.groups = board.groups.filter(g => g.members.length);
+  board.edgeNotes = board.edgeNotes.filter(n => n.note && touching(byId(n.a), byId(n.b)));
+  selSticky = null; stickyEditing = null;
+  nextId = board.tiles.concat(board.links, board.groups, board.stickies, board.stars).reduce((m, t) => Math.max(m, parseInt(t.id, 10) || 0), 0) + 1;
+  selected.clear(); editingId = null; selLink = null; selGroup = null;
+}
+
+// A new board starts with one blank hexagon in the middle (BJ).
+const BGS = ['Plain', 'Dawn', 'Mint', 'Sky', 'Sand', 'Lilac', 'Mist', 'Black'];
+// BJ: a board has an optional title, shown as the board's header, in the browser tab and in the PDF.
+const titleMeasure = document.createElement('canvas').getContext('2d');
+function sizeTitle() {
+  // The header is only as wide as its text, so it covers as little of the board as possible.
+  const el = $('boardTitle'), cs = getComputedStyle(el);
+  titleMeasure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  el.style.width = Math.ceil(titleMeasure.measureText(el.value || el.placeholder).width + 34) + 'px';
+  el.style.top = Math.round($('toolbar').getBoundingClientRect().bottom + 14) + 'px';   // just below the menu bar, even when it wraps
+}
+function applyTitle() {
+  const el = $('boardTitle');
+  if (document.activeElement !== el) el.value = board.title || '';
+  sizeTitle();
+  document.title = board.title ? board.title + ' · Hexagonal Thought' : 'Hexagonal Thought';
+}
+/* ---------- timer ----------
+   The length (board.timer, seconds) is saved with the board. Running and paused state is not saved. */
+const tm = { left: 0, endAt: 0, running: false, tick: null, len: -1 };
+const fmtTime = sec => { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+function renderTimer() {
+  const box = $('timer'), len = board.timer || 0;
+  if (len !== tm.len) { tm.len = len; timerStop(); tm.left = len; }   // a new length (or a new board) resets the timer
+  const done = len && tm.left <= 0;
+  box.classList.toggle('running', tm.running && !done);
+  box.classList.toggle('low', tm.running && !done && tm.left <= 30);
+  box.classList.toggle('done', !!done);
+  $('timerText').textContent = !len ? 'Timer' : done ? 'Time’s up' : fmtTime(tm.left);
+  $('timerState').textContent = !len || done ? '' : tm.running ? '❚❚' : '▶';
+  $('btnTimer').title = !len ? 'Set a timer' : done ? 'Reset the timer' : tm.running ? 'Pause the timer' : 'Start the timer';
+  document.querySelectorAll('#timerPresets button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.min * 60 === len)));
+}
+function timerStop() { tm.running = false; clearInterval(tm.tick); tm.tick = null; }
+// A short three-note chime, made in the browser (no sound file). The audio is unlocked by the click that starts the timer.
+let audioCtx = null;
+function unlockAudio() {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) { audioCtx = null; }
+}
+function chime() {
+  if (!audioCtx || board.sound === false) return;
+  const t0 = audioCtx.currentTime + 0.02;
+  [[880, 0], [1174.66, 0.18], [1567.98, 0.36]].forEach(([f, dt]) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.25, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 1.1);
+    o.connect(g).connect(audioCtx.destination); o.start(t0 + dt); o.stop(t0 + dt + 1.2);
+  });
+}
+function flashBoard() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+function timesUp() { chime(); flashBoard(); }
+function timerStart() {
+  tm.running = true; tm.endAt = performance.now() + tm.left * 1000;
+  clearInterval(tm.tick);
+  tm.tick = setInterval(() => { tm.left = (tm.endAt - performance.now()) / 1000; if (tm.left <= 0) { tm.left = 0; timerStop(); timesUp(); } renderTimer(); }, 200);
+}
+function setTimerLength(sec) { board.timer = sec; save(); closeMenus(); renderTimer(); }
+/* ---------- sticky notes ---------- */
+const stickyEls = new Map();
+function placeSticky(n) {
+  const el = stickyEls.get(n.id); if (!el) return;
+  el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; el.style.width = n.w + 'px'; el.style.height = n.h + 'px';
+}
+function renderStickies() {
+  const layer = $('stickies'), ids = new Set(board.stickies.map(n => n.id));
+  for (const [id, el] of stickyEls) if (!ids.has(id)) { el.remove(); stickyEls.delete(id); }
+  board.stickies.forEach(n => {
+    let el = stickyEls.get(n.id);
+    if (!el) { el = document.createElement('div'); el.className = 'sticky'; el.dataset.sid = n.id; el.innerHTML = '<div class="stext"></div><div class="sgrip" title="Drag to resize"></div>'; stickyEls.set(n.id, el); }
+    layer.appendChild(el);   // keeps the stacking order of board.stickies (last is on top)
+    el.style.setProperty('--sc', `var(--s${n.color || 0})`);
+    el.classList.toggle('sel', n.id === selSticky);
+    if (stickyEditing !== n.id) { const t = el.querySelector('.stext'); if (t) t.textContent = n.text; }
+    placeSticky(n);
+  });
+}
+const stickyById = id => board.stickies.find(n => n.id === id);
+function addSticky(cx, cy) {
+  const n = { id: String(nextId++), x: cx - 90, y: cy - 90, w: 180, h: 180, text: '', color: lastStickyColor };
+  board.stickies.push(n); selected.clear(); selLink = null; selSticky = n.id; renderAll(); save();
+  return n;
+}
+let lastStickyColor = 0;
+function selectSticky(id) {
+  selSticky = id;
+  if (id) { selected.clear(); selLink = null; nodes.forEach(el => el.classList.remove('selected')); updateToolbar(); renderLinks(); }
+  stickyEls.forEach((el, k) => el.classList.toggle('sel', k === id));
+}
+function startStickyEdit(id) {
+  const n = stickyById(id), el = stickyEls.get(id); if (!n || !el) return;
+  closeStickyPop(); stickyEditing = id;
+  const ta = document.createElement('textarea'); ta.value = n.text; ta.setAttribute('aria-label', 'Sticky note text');
+  el.querySelector('.stext').replaceWith(ta);
+  ta.addEventListener('input', () => { n.text = ta.value; save(); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); ta.blur(); } e.stopPropagation(); });
+  ta.addEventListener('blur', () => { stickyEditing = null; const d = document.createElement('div'); d.className = 'stext'; d.textContent = n.text; ta.replaceWith(d); save(); });
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+}
+let stickyPopTimer = null, stickyPopId = null;
+for (let i = 0; i < 6; i++) {
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.style.backgroundColor = `var(--s${i})`; b.setAttribute('aria-label', ['Yellow', 'Pink', 'Green', 'Blue', 'Orange', 'Purple'][i]);
+  b.addEventListener('click', () => { const n = stickyById(stickyPopId); if (n) { n.color = lastStickyColor = i; renderStickies(); save(); } closeStickyPop(); });
+  $('stickyswatches').appendChild(b);
+}
+function openStickyPop(n) {
+  if (stickyEditing || !stickyById(n.id)) return;
+  stickyPopId = n.id;
+  const m = $('stickypop'), v = board.view;
+  m.querySelectorAll('.swatch').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (n.color || 0))));
+  m.hidden = false;
+  const r = m.getBoundingClientRect(), cx = (n.x + n.w / 2) * v.s + v.x, top = n.y * v.s + v.y;
+  m.style.left = Math.max(16, Math.min(cx - r.width / 2, innerWidth - r.width - 16)) + 'px';
+  m.style.top = (top - r.height - 12 > 60 ? top - r.height - 12 : (n.y + n.h) * v.s + v.y + 12) + 'px';
+}
+function closeStickyPop() { clearTimeout(stickyPopTimer); $('stickypop').hidden = true; stickyPopId = null; }
+function deleteSticky(id) { board.stickies = board.stickies.filter(n => n.id !== id); if (selSticky === id) selSticky = null; closeStickyPop(); renderStickies(); save(); }
+$('btnStickyDel').addEventListener('click', () => deleteSticky(stickyPopId));
+
+let stickyTap = { id: null, t: 0 };
+function applyBg() {
+  for (let i = 1; i < BGS.length; i++) viewport.classList.toggle('bg' + i, board.bg === i);
+  document.querySelectorAll('#bgchoices button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (board.bg || 0))));
+}
+const ptOk = p => p && isFinite(p.x) && isFinite(p.y) ? { x: +p.x, y: +p.y } : null;
+const STICKY_COLORS = 6, STICKY_MIN_W = 110, STICKY_MIN_H = 90, STICKY_MAX = 640;
+let selSticky = null, stickyEditing = null;
+/* ---------- foil stars (BJ) ----------
+   board.stars: { id, kind: 'tile' | 'link' | 'free', ref, dx, dy (on a hexagon, from its centre), t (along a line, 0–1), x, y (free), color, rot }.
+   A star on a hexagon or a line moves with it, and goes when that hexagon or line is deleted. */
+const STAR_R = 26;
+const FOILS = [['Gold', '#ffe680', '#c8960c', '#94680a'], ['Silver', '#f6f8fa', '#98a1ab', '#69727c'], ['Red', '#ff9a90', '#c62828', '#8a1a1a'],
+               ['Blue', '#9cc9ff', '#1f5cba', '#173f7d'], ['Green', '#a6e8a0', '#2e8b3a', '#1c5a25']];
+const mixHex = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+// Star outline and its ten facets, unit size. Facets are shaded by the way they face (light from the top left), which gives the pressed-foil ridges.
+function starFacets(ci) {
+  const [, lt, dk, edge] = FOILS[ci] || FOILS[0], P = [];
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.44 : 1; P.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  const faces = [];
+  for (let k = 0; k < 10; k++) {
+    const p = P[k], q = P[(k + 1) % 10], mid = Math.atan2(p[1] + q[1], p[0] + q[0]);
+    const facing = (p[0] * q[1] - p[1] * q[0]) > 0 ? 1 : 0;   // which side of the arm's ridge
+    const lit = (1 + Math.cos(mid - (-2.2 + (facing ? 0.5 : -0.5)))) / 2;
+    faces.push({ p, q, fill: mixHex(dk, lt, Math.min(1, Math.max(0, lit * 0.9 + (k % 2 ? 0.08 : 0)))) });
+  }
+  return { P, faces, edge };
+}
+function starSvg(ci, rot = 0) {
+  const { P, faces, edge } = starFacets(ci), f = v => v.toFixed(3);
+  const outline = P.map(p => f(p[0]) + ',' + f(p[1])).join(' ');
+  return `<svg viewBox="-1.1 -1.1 2.2 2.2"><g transform="rotate(${rot})">` +
+    faces.map(t => `<polygon points="0,0 ${f(t.p[0])},${f(t.p[1])} ${f(t.q[0])},${f(t.q[1])}" fill="${t.fill}" stroke="${t.fill}" stroke-width=".01"/>`).join('') +
+    `<polygon points="${outline}" fill="url(#foilSheen)" stroke="${edge}" stroke-width=".05" stroke-linejoin="round"/></g></svg>`;
+}
+const starById = id => (board.stars || []).find(x => x.id === id);
+function quadAt(c, t) { const u = 1 - t; return { x: u * u * c.x1 + 2 * u * t * c.cx + t * t * c.x2, y: u * u * c.y1 + 2 * u * t * c.cy + t * t * c.y2 }; }
+// Where a star sits now, or null when what it's on is gone or hidden.
+function starPos(st) {
+  if (st.kind === 'tile') { const t = byId(st.ref); return t ? { x: t.x + st.dx, y: t.y + st.dy } : null; }
+  if (st.kind === 'link') { const l = board.links.find(x => x.id === st.ref), e = l && linkEnds(l); return e ? quadAt(linkCurve(l, e), st.t) : null; }
+  return { x: st.x, y: st.y };
+}
+// What a star dropped at world point w attaches to: a hexagon under it, else a line close to it, else nothing (it stays where it is put).
+function starTarget(w) {
+  let best = null, bd = Infinity;
+  for (const t of board.tiles) { const d = dist(t, w); if (d < R * 0.98 && d < bd) { bd = d; best = t; } }
+  if (best) {
+    let dx = w.x - best.x, dy = w.y - best.y; const k = Math.hypot(dx, dy), max = H / 2 - 4;
+    if (k > max) { dx *= max / k; dy *= max / k; }   // keep the star's centre on the hexagon
+    return { kind: 'tile', ref: best.id, dx, dy };
+  }
+  let lb = null, ld = 26 / Math.min(1, board.view.s);
+  for (const l of board.links) {
+    const e = linkEnds(l); if (!e) continue;
+    const c = linkCurve(l, e);
+    for (let i = 0; i <= 60; i++) { const p = quadAt(c, i / 60), d = Math.hypot(p.x - w.x, p.y - w.y); if (d < ld) { ld = d; lb = { kind: 'link', ref: l.id, t: i / 60 }; } }
+  }
+  return lb || { kind: 'free', x: w.x, y: w.y };
+}
+const starEls = new Map();
+let selStar = null, lastStarColor = 0;
+function renderStars() {
+  if (!board.stars) board.stars = [];
+  board.stars = board.stars.filter(st => st.kind === 'free' || (st.kind === 'tile' ? byId(st.ref) : board.links.some(l => l.id === st.ref)));
+  const ids = new Set(board.stars.map(st => st.id));
+  for (const [id, el] of starEls) if (!ids.has(id)) { el.remove(); starEls.delete(id); }
+  for (const st of board.stars) {
+    let el = starEls.get(st.id);
+    const key = st.color + '|' + st.rot;
+    if (!el) { el = document.createElement('div'); el.className = 'star'; el.dataset.star = st.id; $('stars').appendChild(el); starEls.set(st.id, el); }
+    if (el.dataset.key !== key) { el.innerHTML = starSvg(st.color, st.rot); el.dataset.key = key; }
+    el.classList.toggle('sel', st.id === selStar);
+    placeStar(st);
+  }
+}
+function placeStar(st) {
+  const el = starEls.get(st.id); if (!el) return;
+  const p = st._drag || starPos(st);
+  el.style.display = p ? '' : 'none';
+  if (p) el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+}
+const placeStars = () => (board.stars || []).forEach(placeStar);
+function addStar(w) {
+  const st = { id: String(nextId++), ...starTarget(w), color: lastStarColor, rot: Math.round(Math.random() * 30 - 15) };
+  board.stars.push(st); renderStars(); save();
+  return st;
+}
+function openStarPop(st) {
+  const m = $('starpop'), v = board.view, p = starPos(st); if (!p) return;
+  selStar = st.id; renderStars();
+  m.querySelectorAll('.swatch').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (st.color || 0))));
+  m.hidden = false;
+  const r = m.getBoundingClientRect(), cx = p.x * v.s + v.x, top = (p.y - STAR_R) * v.s + v.y;
+  m.style.left = Math.max(16, Math.min(cx - r.width / 2, innerWidth - r.width - 16)) + 'px';
+  m.style.top = (top - r.height - 10 > 60 ? top - r.height - 10 : (p.y + STAR_R) * v.s + v.y + 10) + 'px';
+}
+function closeStarPop() { $('starpop').hidden = true; if (selStar) { selStar = null; renderStars(); } }
+function blankBoard() {
+  return { tiles: [{ id: '1', x: 0, y: 0, text: '', color: 0, img: null }], links: [], groups: [], edgeNotes: [], stickies: [], gap: GAP, orient: 'flat', view: null };
+}
+function sampleBoard() {
+  // Example content so the first view shows how the tool works. "New board" clears it.
+  const items = [
+    [0, 0, 'What makes a lesson stick?', 3],
+    [1, 0, 'Clear learning goals', 0], [0, 1, 'Student voice', 2], [-1, 1, 'Quick feedback loops', 1],
+    [-1, 0, 'Curiosity and a good question', 4], [0, -1, 'Relationships', 2], [1, -1, 'Routines that free up thinking', 0],
+    [3, 0, 'Formative assessment', 5], [3, 2, 'Exit tickets', 0],
+    [-3, 2, 'Example board: drag these around, or click New board to start fresh.', 0],
+  ];
+  const tiles = items.map(([q, r, text, color], i) => ({ id: String(i + 1), ...axial(q, r), text, color, img: null }));
+  const links = [{ id: '101', a: '2', b: '8', style: 'arrow' }, { id: '102', a: '8', b: '9', style: 'both' }, { id: '103', a: '4', b: '9', style: 'line' }];
+  const groups = [{ id: '201', name: 'Structure', color: 0, members: ['2', '7'] }];
+  return { tiles, links, groups, gap: GAP, orient: 'flat', view: null };
+}
+
+/* ---------- actions ---------- */
+function addTile(x, y, edit = true) {
+  const t = { id: String(nextId++), x, y, text: '', img: null, color: 0 };
+  board.tiles.push(t);
+  snapTile(t);
+  pruneTouchingLinks();
+  selected = new Set([t.id]);
+  if (edit) editingId = t.id;
+  renderAll();
+  if (edit) focusEditor();
+  save();
+  return t;
+}
+function startEdit(id) { editingId = id; selected = new Set([id]); renderAll(); focusEditor(); }
+function focusEditor() {
+  const go = () => { const ta = document.getElementById('edit-' + editingId); if (ta && document.activeElement !== ta) { ta.focus(); ta.select(); } };
+  go(); setTimeout(go, 0);
+}
+function finishEdit() {
+  if (!editingId) return;
+  const t = byId(editingId);
+  const ta = document.getElementById('edit-' + editingId);
+  if (t && ta) t.text = ta.value.trim();
+  editingId = null;
+  renderAll(); save();
+}
+function deleteSelected() {
+  if (!selected.size && !selLink) return;
+  if (selLink) board.links = board.links.filter(l => l.id !== selLink);
+  board.tiles = board.tiles.filter(t => !selected.has(t.id));
+  board.links = board.links.filter(l => !selected.has(l.a) && !selected.has(l.b));
+  board.groups.forEach(g => g.members = g.members.filter(id => !selected.has(id)));
+  board.groups = board.groups.filter(g => g.members.length);
+  board.edgeNotes = board.edgeNotes.filter(n => !selected.has(n.a) && !selected.has(n.b));
+  selected.clear(); selLink = null; renderAll(); save();
+}
+const short = (t, fallback) => { const s = (t && t.text) || fallback; return s.length > 22 ? s.slice(0, 21) + '…' : s; };
+function openLinkMenu(l, sx, sy) {
+  const m = $('linkmenu'), a = byId(l.a), b = byId(l.b), ends = linkEnds(l);
+  const label = (t, fb) => t ? short(t, 'picture') : fb;
+  m.querySelector('[data-opt="toB"] span').textContent = b ? 'Arrow to “' + label(b) + '”' : 'Arrow to ' + (ends && ends[1][0] < ends[0][0] ? 'left' : 'right') + ' end';
+  m.querySelector('[data-opt="toA"] span').textContent = a ? 'Arrow to “' + label(a) + '”' : 'Arrow to ' + (ends && ends[0][0] < ends[1][0] ? 'left' : 'right') + ' end';
+  // Draw the menu's arrows in the same left/right sense as the line on screen.
+  const flip = ends ? ends[1][0] < ends[0][0] : false;
+  m.querySelector('[data-opt="toB"] svg').style.transform = flip ? 'scaleX(-1)' : '';
+  m.querySelector('[data-opt="toA"] svg').style.transform = flip ? 'scaleX(-1)' : '';
+  const cur = l.style === 'line' ? 'line' : l.style === 'both' ? 'both' : 'toB';
+  m.querySelectorAll('[data-opt]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.opt === cur)));
+  $('linkNote').value = l.note || '';
+  $('btnStraight').hidden = !l.bend;
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(16, Math.min(sx + 12, innerWidth - r.width - 16)) + 'px';
+  m.style.top = Math.max(16, Math.min(sy + 12, innerHeight - r.height - 16)) + 'px';
+}
+function closeLinkMenu() { $('linkmenu').hidden = true; }
+$('linkNote').addEventListener('input', e => { const l = board.links.find(x => x.id === selLink); if (l) { l.note = e.target.value.trim(); renderNotes(); save(); } });
+$('linkNote').addEventListener('keydown', e => { if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); closeLinkMenu(); } e.stopPropagation(); });
+$('edgeNote').addEventListener('input', e => {
+  if (!selEdge) return;
+  const txt = e.target.value.trim();
+  let n = edgeNoteFor(selEdge[0], selEdge[1]);
+  if (!n && txt) { n = { a: selEdge[0], b: selEdge[1], note: '' }; board.edgeNotes.push(n); }
+  if (n) n.note = txt;
+  board.edgeNotes = board.edgeNotes.filter(x => x.note);
+  $('btnEdgeNoteDel').disabled = !txt;
+  renderSeams(); save();
+});
+$('edgeNote').addEventListener('keydown', e => { if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); closeEdgeMenu(); } e.stopPropagation(); });
+$('btnEdgeNoteDel').addEventListener('click', () => {
+  if (selEdge) board.edgeNotes = board.edgeNotes.filter(x => !(x.a === selEdge[0] && x.b === selEdge[1]));
+  closeEdgeMenu(); renderSeams(); save();
+});
+$('linkmenu').addEventListener('click', e => {
+  const opt = e.target.closest('[data-opt]')?.dataset.opt, l = board.links.find(x => x.id === selLink);
+  if (!opt || !l) return;
+  if (opt === 'delete') { board.links = board.links.filter(x => x !== l); selLink = null; }
+  else if (opt === 'straight') l.bend = 0;
+  else if (opt === 'line') l.style = 'line';
+  else if (opt === 'both') l.style = 'both';
+  else if (opt === 'toB') l.style = 'arrow';
+  else if (opt === 'toA') { [l.a, l.b] = [l.b, l.a]; [l.sa, l.sb] = [l.sb, l.sa]; [l.pa, l.pb] = [l.pb, l.pa]; l.bend = -(l.bend || 0); l.style = 'arrow'; }   // swapping the ends flips the normal
+  closeLinkMenu(); renderAll(); save();
+});
+// A link between two hexagons that snap edge to edge is redundant: the shared edge is the connection.
+function pruneTouchingLinks() {
+  const n = board.links.length;
+  board.links = board.links.filter(l => !touching(byId(l.a), byId(l.b)));
+  if (board.links.length !== n) { if (selLink && !board.links.some(l => l.id === selLink)) selLink = null; renderLinks(); return true; }
+  return false;
+}
+function addLink(a, b, sa = null, sb = null) {
+  if (a === b) return;
+  if (touching(byId(a), byId(b))) { toast('Those hexagons already share an edge, so they don’t need a line.'); renderLinks(); return; }
+  let l = board.links.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+  if (!l) { l = { id: String(nextId++), a, b, style: 'line', note: '', sa, sb }; board.links.push(l); }
+  else if (l.a === a) { l.sa = sa; l.sb = sb; } else { l.sa = sb; l.sb = sa; }
+  selected.clear(); selLink = l.id; renderAll(); save();
+  return l;
+}
+
+/* ---------- tools ---------- */
+let tool = 'select';
+function setTool(t) {
+  tool = t;
+  $('toolSelect').setAttribute('aria-pressed', String(t === 'select'));
+  $('toolLink').setAttribute('aria-pressed', String(t === 'link'));
+  viewport.classList.toggle('linking', t === 'link');
+  renderHandles();
+}
+
+// Single click or tap on a hexagon opens a small colour picker above it.
+// It waits a moment so a double-click can open the text editor instead.
+let colorTimer = null, colorTile = null;
+for (let i = 0; i < COLORS; i++) {
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.style.backgroundColor = `var(--c${i})`; b.setAttribute('aria-label', ['White', 'Orange', 'Green', 'Blue', 'Magenta', 'Purple', 'Yellow'][i] || `Colour ${i}`); b.title = b.getAttribute('aria-label');
+  b.addEventListener('click', () => {
+    // BJ: if the clicked hexagon is part of a multi-selection, colour the whole selection.
+    if (selected.has(colorTile) && selected.size > 1) setColor(i);
+    else { const t = byId(colorTile); if (t) { t.color = i; renderAll(); save(); } }
+    closeColorPop();
+  });
+  document.getElementById('swatchrow').appendChild(b);
+}
+function scheduleColorPop(t) {
+  clearTimeout(colorTimer);
+  colorTimer = setTimeout(() => openColorPop(t), 280);
+}
+function openColorPop(t) {
+  if (editingId || !byId(t.id)) return;
+  colorTile = t.id;
+  const m = $('colorpop'), v = board.view;
+  m.querySelectorAll('.swatch').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (t.color || 0))));
+  // BJ: picture controls live here too. A picture belongs to the one hexagon that was clicked, even in a group or a multi-selection.
+  $('btnImg').textContent = t.img ? 'Change image' : 'Add image';
+  $('btnNoImg').hidden = !t.img;
+  const many = selected.has(t.id) && selected.size > 1;   // like colours, Delete covers the whole selection when the clicked hexagon is part of it
+  $('btnPopDel').textContent = many ? `Delete ${selected.size} hexagons` : 'Delete hexagon';
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  const cx = t.x * v.s + v.x, top = (t.y - H / 2) * v.s + v.y;
+  m.style.left = Math.max(16, Math.min(cx - r.width / 2, innerWidth - r.width - 16)) + 'px';
+  m.style.top = (top - r.height - 10 > 60 ? top - r.height - 10 : (t.y + H / 2) * v.s + v.y + 10) + 'px';
+}
+function closeColorPop() { clearTimeout(colorTimer); $('colorpop').hidden = true; colorTile = null; }
+
+function setColor(i) {
+  for (const id of selected) { const t = byId(id); if (t) t.color = i; }
+  renderAll(); save();
+}
+
+function readImage(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = reject;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        // Downscale so a board of pictures fits in browser storage.
+        const max = 480, k = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function setImage(t, file) {
+  try { t.img = await readImage(file); renderAll(); save(); }
+  catch (e) { toast('That file could not be read as an image. Try a JPG or PNG.'); }
+}
+
+/* ---------- view ---------- */
+function zoomAt(sx, sy, factor) {
+  const v = board.view;
+  const s = Math.min(3, Math.max(0.15, v.s * factor));
+  const w = toWorld(sx, sy);
+  v.s = s; v.x = sx - w.x * s; v.y = sy - w.y * s;
+  applyView(); save();
+}
+function centreView() { board.view = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2, s: 1 }; applyView(); save(); }
+function fitView() {
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  if (!board.tiles.length) { board.view = { x: vw / 2, y: vh / 2, s: 1 }; applyView(); return; }
+  const xs = board.tiles.map(t => t.x), ys = board.tiles.map(t => t.y);
+  const minX = Math.min(...xs) - R, maxX = Math.max(...xs) + R;
+  const minY = Math.min(...ys) - H / 2, maxY = Math.max(...ys) + H / 2;
+  const pad = 110, topPad = 70;
+  const s = Math.min(1.2, Math.max(0.15, Math.min((vw - pad * 2) / (maxX - minX), (vh - pad - topPad - 40) / (maxY - minY))));
+  board.view = { s, x: vw / 2 - (minX + maxX) / 2 * s, y: topPad + (vh - topPad) / 2 - (minY + maxY) / 2 * s };
+  applyView(); save();
+}
+
+/* ---------- drag physics ----------
+   While a hexagon is dragged, every other snapped cluster is a rigid body.
+   A link that is stretched beyond its length at the start of the drag pulls the bodies it joins.
+   Bodies that overlap push apart. Motion dies out after release and then nothing moves. */
+const K = 0.015, DAMP = 0.86, PUSH = 0.35, SLACK = W * 0.6; // links pull only after this much extra stretch, and gently
+let sim = null;
+
+function clusterOf(t, pool) {
+  const out = new Set([t.id]), stack = [t];
+  while (stack.length) {
+    const c = stack.pop();
+    for (const o of pool) if (!out.has(o.id) && Math.abs(dist(c, o) - D) < 3) { out.add(o.id); stack.push(o); }
+  }
+  return out;
+}
+function startSim(fixedIds) {
+  const rest = board.tiles.filter(t => !fixedIds.has(t.id));
+  const bodyOf = new Map(), bodies = [];
+  for (const t of rest) {
+    if (bodyOf.has(t.id)) continue;
+    const ids = clusterOf(t, rest), b = { tiles: [...ids].map(byId), vx: 0, vy: 0, fx: 0, fy: 0 };
+    ids.forEach(id => bodyOf.set(id, b)); bodies.push(b);
+  }
+  const springs = board.links.map(l => ({ a: byId(l.a), b: byId(l.b) })).filter(sp => sp.a && sp.b)
+    .map(sp => ({ ...sp, len: Math.max(dist(sp.a, sp.b), D * 1.3) }));
+  const me = sim = { fixed: fixedIds, bodyOf, bodies, springs, dragging: true, quiet: 0, frames: 0 };
+  requestAnimationFrame(() => stepSim(me));
+}
+function stepSim(me) {
+  if (!sim || sim !== me) return; // a newer drag replaced this simulation
+  const { fixed, bodyOf, bodies, springs } = sim;
+  bodies.forEach(b => { b.fx = 0; b.fy = 0; });
+  for (const sp of springs) {
+    const ba = fixed.has(sp.a.id) ? null : bodyOf.get(sp.a.id), bb = fixed.has(sp.b.id) ? null : bodyOf.get(sp.b.id);
+    if ((!ba && !bb) || ba === bb) continue;
+    const d = dist(sp.a, sp.b), stretch = d - sp.len - SLACK;
+    if (stretch <= 0 || d === 0) continue;
+    const ux = (sp.b.x - sp.a.x) / d, uy = (sp.b.y - sp.a.y) / d, f = K * stretch;
+    if (ba) { ba.fx += ux * f; ba.fy += uy * f; }
+    if (bb) { bb.fx -= ux * f; bb.fy -= uy * f; }
+  }
+  const moving = board.tiles.filter(t => !fixed.has(t.id));
+  for (let i = 0; i < moving.length; i++) for (let j = i + 1; j < moving.length; j++) {
+    const a = moving[i], b = moving[j], ba = bodyOf.get(a.id), bb = bodyOf.get(b.id);
+    if (ba === bb) continue;
+    const d = dist(a, b), gap = D * 1.01 - d;
+    if (gap <= 0) continue;
+    const ux = d ? (b.x - a.x) / d : 1, uy = d ? (b.y - a.y) / d : 0;
+    ba.fx -= ux * gap * PUSH; ba.fy -= uy * gap * PUSH; bb.fx += ux * gap * PUSH; bb.fy += uy * gap * PUSH;
+  }
+  let energy = 0;
+  for (const b of bodies) {
+    const m = b.tiles.length;
+    b.vx = (b.vx + b.fx / m) * DAMP; b.vy = (b.vy + b.fy / m) * DAMP;
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp < 0.01) { b.vx = b.vy = 0; continue; }
+    energy += sp;
+    for (const t of b.tiles) { t.x += b.vx; t.y += b.vy; placeTile(t); }
+  }
+  renderSeams(); renderLinks();
+  sim.frames++;
+  sim.quiet = energy < 0.05 ? sim.quiet + 1 : 0;
+  if (sim.dragging || (sim.quiet < 5 && sim.frames < 600)) requestAnimationFrame(() => stepSim(me));
+  else {
+    sim = null;
+    gridSettleAll().forEach(t => { placeTile(t); const el = nodes.get(t.id); if (el) { el.classList.add('settle'); setTimeout(() => el.classList.remove('settle'), 150); } });
+    renderSeams(); renderLinks();
+    pruneTouchingLinks(); pruneEdgeNotes(); save();
+  }
+}
+
+function startLinkDrag(from, side) {
+  gesture = { type: 'link', from, side };
+  const tl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  tl.id = 'templink'; linkG.appendChild(tl);
+  const [x, y] = side != null ? sidePoint(from, side) : [from.x, from.y];
+  tl.setAttribute('x1', x); tl.setAttribute('y1', y); tl.setAttribute('x2', x); tl.setAttribute('y2', y);
+}
+
+/* ---------- pointer input ---------- */
+const pointers = new Map();
+const LONG_PRESS_MS = 450;
+let lastTap = null;
+viewport.addEventListener('contextmenu', e => e.preventDefault()); // long press on tablets must not open a menu
+let gesture = null;   // {type:'drag'|'pan'|'pinch', ...}
+
+function tileFromEvent(e) { const el = e.target.closest && e.target.closest('.tile'); return el ? byId(el.dataset.id) : null; }
+
+viewport.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('.sticky textarea')) return;   // typing in a sticky note
+  if (editingId && !e.target.closest('textarea')) finishEdit();
+  closeStickyPop();
+  if (!(e.target.closest && e.target.closest('.star'))) closeStarPop();
+  closeMenus(); closeBgMenu();
+  closeColorPop();
+  closeLinkMenu();
+  if (!e.target.closest('#groupmenu')) closeGroupMenu();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  viewport.setPointerCapture(e.pointerId);
+  if (board.locked && pointers.size === 1) {
+    // Locked: every press pans. Pressing something editable says why it doesn't respond (at most every few seconds).
+    if (e.target.closest && e.target.closest('.tile, .sticky, .star, [data-link], .glabel, .note, .gap') && performance.now() - lockHintAt > 4000) {
+      lockHintAt = performance.now(); toast('This board is locked. Choose Options > Lock board to unlock it.');
+    }
+    gesture = { type: 'pan', last: { x: e.clientX, y: e.clientY } };
+    viewport.classList.add('panning');
+    return;
+  }
+  // Stars: drag to move (they attach to whatever they're dropped on), click for colour or removal.
+  const starEl = e.target.closest && e.target.closest('.star');
+  if (starEl && pointers.size === 1) {
+    const st = starById(starEl.dataset.star);
+    if (st) { e.preventDefault(); gesture = { type: 'starmove', st, start: toWorld(e.clientX, e.clientY), p0: starPos(st), moved: false, sx: e.clientX, sy: e.clientY }; return; }
+  }
+  // Sticky notes: drag to move, drag the corner to resize, click for colour, double-click to write.
+  const sEl = e.target.closest && e.target.closest('.sticky');
+  if (sEl && pointers.size === 1) {
+    const n = stickyById(sEl.dataset.sid);
+    if (n) {
+      e.preventDefault();
+      selectSticky(n.id);
+      board.stickies = board.stickies.filter(x => x !== n).concat(n); renderStickies();   // bring to front
+      const now = performance.now();
+      if (stickyTap.id === n.id && now - stickyTap.t < 400) { stickyTap = { id: null, t: 0 }; gesture = null; clearTimeout(stickyPopTimer); startStickyEdit(n.id); return; }
+      stickyTap = { id: n.id, t: now };
+      const w = toWorld(e.clientX, e.clientY);
+      gesture = e.target.closest('.sgrip') ? { type: 'sresize', st: n, start: w, w0: n.w, h0: n.h }
+                                           : { type: 'smove', st: n, start: w, x0: n.x, y0: n.y, moved: false, sx: e.clientX, sy: e.clientY };
+      return;
+    }
+  }
+  if (selSticky) selectSticky(null);
+  // iPad-style multi-select: hold one finger on a hexagon, tap other hexagons with a second finger.
+  if (pointers.size >= 2 && gesture && gesture.type === 'drag' && !gesture.moved && e.pointerType === 'touch') {
+    const t2 = tileFromEvent(e);
+    if (t2) {
+      clearTimeout(gesture.lp);
+      if (!gesture.multi) { gesture.multi = true; selected.add(gesture.tile.id); }
+      if (t2 !== gesture.tile) selected.has(t2.id) ? selected.delete(t2.id) : selected.add(t2.id);
+      nodes.forEach((el, id) => el.classList.toggle('selected', selected.has(id)));
+      updateToolbar(); renderHandles(); lastTap = null;
+      return;
+    }
+  }
+  if (pointers.size === 2) {
+    if (gesture && gesture.type === 'drag') endDrag(false);
+    const [a, b] = [...pointers.values()];
+    gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    return;
+  }
+  if (!e.target.closest('#edgemenu')) closeEdgeMenu();
+  const noteEl = e.target.closest && e.target.closest('.note');
+  if (noteEl) {
+    const key = noteEl.dataset.note;
+    if (key[0] === 'l') { selected.clear(); selLink = key.slice(1); renderAll(); openLinkMenu(board.links.find(x => x.id === selLink), e.clientX, e.clientY); }
+    else { const [a, b] = key.slice(1).split('|'); openEdgeMenu(a, b, e.clientX, e.clientY); }
+    e.preventDefault(); gesture = null; return;
+  }
+  const seamEl = e.target.closest && e.target.closest('.gap[data-ea]');
+  if (seamEl && tool === 'select') {
+    openEdgeMenu(seamEl.dataset.ea, seamEl.dataset.eb, e.clientX, e.clientY);
+    e.preventDefault(); gesture = null; return;
+  }
+  const gl = e.target.closest && e.target.closest('.glabel');
+  if (gl) {
+    const g = board.groups.find(x => x.id === gl.dataset.group);
+    const members = g.members.map(byId).filter(Boolean);
+    selected.clear(); selLink = null; selGroup = g.id;
+    nodes.forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.glabel').forEach(el => el.classList.toggle('sel', el === gl));
+    updateToolbar();
+    gesture = { type: 'drag', tile: members[0], group: members, start: toWorld(e.clientX, e.clientY), orig: members.map(t => ({ x: t.x, y: t.y })),
+                moved: false, sx: e.clientX, sy: e.clientY, groupLabel: g };
+    return;
+  }
+  if (selGroup) { selGroup = null; document.querySelectorAll('.glabel.sel').forEach(el => el.classList.remove('sel')); }
+  // Drag from an edge handle to start a link (any tool).
+  const hEl = e.target.closest && e.target.closest('#handles .h');
+  if (hEl) { startLinkDrag(byId(hEl.dataset.ht), +hEl.dataset.hs); return; }
+  // Drag the middle handle of the selected line to bend it.
+  const bEl = e.target.closest && e.target.closest('#handles .bend');
+  if (bEl) {
+    const l = board.links.find(x => x.id === bEl.dataset.bend);
+    if (l) { closeLinkMenu(); gesture = { type: 'bend', link: l, sx: e.clientX, sy: e.clientY, moved: false }; e.preventDefault(); return; }
+  }
+  // Drag an end of the selected link to move it to another edge or hexagon.
+  const gEl = e.target.closest && e.target.closest('#handles .grip');
+  if (gEl) {
+    const l = board.links.find(x => x.id === (gEl.dataset.link || selLink)), ends = l && linkEnds(l);
+    if (ends) {
+      if (selLink !== l.id) { selected.clear(); selLink = l.id; nodes.forEach(el => el.classList.remove('selected')); updateToolbar(); }
+      closeLinkMenu();
+      const end = gEl.dataset.grip, fixed = end === 'a' ? byId(l.b) : byId(l.a), fp = end === 'a' ? ends[1] : ends[0];
+      gesture = { type: 'relink', link: l, end, fixed };
+      const tl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      tl.id = 'templink'; linkG.appendChild(tl);
+      tl.setAttribute('x1', fp[0]); tl.setAttribute('y1', fp[1]); tl.setAttribute('x2', fp[0]); tl.setAttribute('y2', fp[1]);
+      renderHandles();
+      return;
+    }
+  }
+  const linkEl = e.target.closest && e.target.closest('[data-link]');
+  if (linkEl) {
+    selected.clear(); selLink = linkEl.dataset.link; renderAll();
+    const l = board.links.find(x => x.id === selLink);
+    if (!l.a && !l.b) { gesture = { type: 'moveline', link: l, start: toWorld(e.clientX, e.clientY), pa: { ...l.pa }, pb: { ...l.pb }, sx: e.clientX, sy: e.clientY, moved: false }; return; }
+    openLinkMenu(l, e.clientX, e.clientY);
+    gesture = null; return;
+  }
+  if (selLink) { selLink = null; renderLinks(); updateToolbar(); }
+  const t = tileFromEvent(e);
+  // Double-click / double-tap: on a hexagon it edits the text, on empty space it adds a hexagon.
+  const now = performance.now(), key = t ? t.id : '_bg';
+  if (lastTap && lastTap.key === key && now - lastTap.time < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 12) {
+    lastTap = null; gesture = null;
+    e.preventDefault(); // stops the browser's mousedown from taking focus away from the new text box
+    if (t) startEdit(t.id); else { const w = toWorld(e.clientX, e.clientY); addTile(w.x, w.y, true); }
+    return;
+  }
+  lastTap = { key, time: now, x: e.clientX, y: e.clientY };
+  if (t && tool === 'link') { startLinkDrag(t, null); return; }
+  if (t) {
+    if (e.shiftKey) { selected.has(t.id) ? selected.delete(t.id) : selected.add(t.id); }
+    else if (!selected.has(t.id)) selected = new Set([t.id]);
+    const w = toWorld(e.clientX, e.clientY);
+    // What moves: a drag takes the hexagon's whole snapped cluster (plus any other selected hexagons and their clusters).
+    // A long press (or Alt-drag) takes only the hexagon itself, which pulls it out of its cluster.
+    let ids;
+    if (e.altKey) ids = new Set([t.id]);
+    else {
+      ids = new Set();
+      const seeds = selected.has(t.id) ? [...selected].map(byId).filter(Boolean) : [t];
+      for (const sd of seeds) if (!ids.has(sd.id)) clusterOf(sd, board.tiles).forEach(id => ids.add(id));
+    }
+    const group = [...ids].map(byId).filter(Boolean);
+    gesture = { type: 'drag', tile: t, group, start: w, orig: group.map(g => ({ x: g.x, y: g.y })), moved: false, sx: e.clientX, sy: e.clientY, shift: e.shiftKey, pid: e.pointerId };
+    // Note: tiles are not re-inserted in the DOM here; moving the element under the pointer cancels double-clicks.
+    group.forEach(g => nodes.get(g.id).classList.add('dragging'));
+    if (group.length > 1 || (selected.has(t.id) && selected.size > 1)) {
+      const gs = gesture;
+      gs.lp = setTimeout(() => {
+        if (gesture !== gs || gs.moved) return;
+        gs.group.forEach(g => nodes.get(g.id)?.classList.remove('dragging'));
+        // Long press lifts just this hexagon, or every selected hexagon if it is part of a multi-selection.
+        const lift = selected.has(t.id) && selected.size > 1 ? [...selected].map(byId).filter(Boolean) : [t];
+        gs.group = lift; gs.orig = lift.map(x => ({ x: x.x, y: x.y })); gs.lifted = true;
+        lift.forEach(x => nodes.get(x.id)?.classList.add('dragging', 'lifted'));
+        try { navigator.vibrate && navigator.vibrate(15); } catch (err) {}
+      }, LONG_PRESS_MS);
+    }
+    nodes.forEach((el, id) => el.classList.toggle('selected', selected.has(id)));
+    updateToolbar();
+  } else {
+    if (!e.shiftKey && selected.size) { selected.clear(); nodes.forEach(el => el.classList.remove('selected')); updateToolbar(); }
+    gesture = { type: 'pan', last: { x: e.clientX, y: e.clientY } };
+    viewport.classList.add('panning');
+  }
+});
+
+viewport.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) {
+    // Hover: show the handles of the hexagon the pointer is near.
+    if (e.pointerType === 'touch') return;
+    const w = toWorld(e.clientX, e.clientY);
+    let near = null, nd = Infinity;
+    for (const t of board.tiles) { const d = dist(t, w); if (d < R + 26 && d < nd) { nd = d; near = t; } }
+    hoverPt = w;
+    if (near || hoverTile) { hoverTile = near; renderHandles(); }
+    return;
+  }
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!gesture) return;
+  if (gesture.type === 'starmove') {
+    const g = gesture;
+    if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 4) return;
+    if (!g.moved) { g.moved = true; closeStarPop(); starEls.get(g.st.id)?.classList.add('moving'); }
+    const w = toWorld(e.clientX, e.clientY);
+    g.st._drag = { x: g.p0.x + w.x - g.start.x, y: g.p0.y + w.y - g.start.y }; placeStar(g.st);
+    return;
+  }
+  if (gesture.type === 'smove' || gesture.type === 'sresize') {
+    const g = gesture, w = toWorld(e.clientX, e.clientY), dx = w.x - g.start.x, dy = w.y - g.start.y;
+    if (g.type === 'smove') {
+      if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 4) return;
+      g.moved = true; g.st.x = g.x0 + dx; g.st.y = g.y0 + dy; stickyEls.get(g.st.id)?.classList.add('moving');
+    } else {
+      g.st.w = Math.min(STICKY_MAX, Math.max(STICKY_MIN_W, g.w0 + dx)); g.st.h = Math.min(STICKY_MAX, Math.max(STICKY_MIN_H, g.h0 + dy));
+    }
+    placeSticky(g.st);
+    return;
+  }
+  if (gesture.type === 'pinch' && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    board.view.x += m.x - gesture.m.x; board.view.y += m.y - gesture.m.y;
+    zoomAt(m.x, m.y, d / gesture.d);
+    gesture.d = d; gesture.m = m;
+  } else if (gesture.type === 'pan') {
+    board.view.x += e.clientX - gesture.last.x; board.view.y += e.clientY - gesture.last.y;
+    gesture.last = { x: e.clientX, y: e.clientY };
+    applyView();
+  } else if (gesture.type === 'bend') {
+    if (!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 3) return;
+    gesture.moved = true;
+    const l = gesture.link, ends = linkEnds(l);
+    if (ends) {
+      const c = linkCurve(l, ends), w = toWorld(e.clientX, e.clientY);
+      const b = (w.x - c.mx) * c.nx + (w.y - c.my) * c.ny;
+      l.bend = Math.abs(b) < 10 / board.view.s ? 0 : Math.max(-2000, Math.min(2000, b));   // close to straight snaps straight
+      renderLinks(); renderNotes();
+    }
+  } else if (gesture.type === 'moveline') {
+    if (!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 5) return;
+    gesture.moved = true;
+    const w = toWorld(e.clientX, e.clientY), dx = w.x - gesture.start.x, dy = w.y - gesture.start.y, l = gesture.link;
+    l.pa = { x: gesture.pa.x + dx, y: gesture.pa.y + dy }; l.pb = { x: gesture.pb.x + dx, y: gesture.pb.y + dy };
+    renderLinks(); renderNotes();
+  } else if (gesture.type === 'link' || gesture.type === 'relink') {
+    const w = toWorld(e.clientX, e.clientY), tl = $('templink');
+    const own = gesture.type === 'link' ? gesture.from : gesture.fixed;
+    const at = attachAt(w, own);
+    hotHandle = at && at.side != null ? at : null;
+    const [x, y] = hotHandle ? sidePoint(hotHandle.tile, hotHandle.side) : [w.x, w.y];   // the line end snaps to the handle
+    if (tl) {
+      tl.setAttribute('x2', x); tl.setAttribute('y2', y);
+      if (gesture.type === 'link' && gesture.side == null) {
+        const k = nearestSide(gesture.from, x, y), [sx, sy] = sidePoint(gesture.from, k);
+        tl.setAttribute('x1', sx); tl.setAttribute('y1', sy);
+      }
+    }
+    renderHandles();
+  } else if (gesture.type === 'drag') {
+    if (e.pointerId !== gesture.pid) return;      // a second finger tapping to multi-select does not drag
+    if (gesture.multi && !gesture.moved) {
+      // After multi-selecting, dragging the held finger moves the whole selection (with their clusters).
+      if (Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 10) return;
+      const ids = new Set();
+      for (const sd of [...selected].map(byId).filter(Boolean)) clusterOf(sd, board.tiles).forEach(id => ids.add(id));
+      gesture.group.forEach(g => nodes.get(g.id)?.classList.remove('dragging'));
+      gesture.group = [...ids].map(byId); gesture.orig = gesture.group.map(g => ({ x: g.x, y: g.y }));
+      gesture.group.forEach(g => nodes.get(g.id)?.classList.add('dragging'));
+    }
+    if (!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < (e.pointerType === 'touch' ? 10 : 5)) return;
+    clearTimeout(gesture.lp); lastTap = null;
+    if (!gesture.moved) { gesture.moved = true; if (sim) sim = null; startSim(new Set(gesture.group.map(g => g.id))); }
+    const w = toWorld(e.clientX, e.clientY);
+    gesture.group.forEach((g, i) => { g.x = gesture.orig[i].x + w.x - gesture.start.x; g.y = gesture.orig[i].y + w.y - gesture.start.y; placeTile(g); });
+    if (!sim) { renderSeams(); renderLinks(); }
+    renderSnapPreview(gesture.group);
+  }
+});
+
+function endDrag(commit = true) {
+  const g = gesture; if (!g || g.type !== 'drag') return;
+  clearTimeout(g.lp);
+  renderSnapPreview(null);
+  g.group.forEach(t => nodes.get(t.id)?.classList.remove('dragging', 'lifted'));
+  if (g.moved && commit) {
+    snapGroup(g.group);
+    pruneTouchingLinks();
+    if (!sim) pruneEdgeNotes();  // otherwise pruned when pulled hexagons settle
+    g.group.forEach(t => {
+      const el = nodes.get(t.id);
+      if (el) { el.classList.add('settle'); setTimeout(() => el.classList.remove('settle'), 150); }
+      placeTile(t);
+    });
+    renderSeams(); renderLinks(); save();
+  }
+  if (sim) { sim.dragging = false; sim.frames = Math.max(sim.frames, 510); }   // pulled hexagons get at most 1.5 s more before they settle onto the grid
+  if (!g.moved && g.groupLabel) setTimeout(() => openGroupMenu(g.groupLabel), 0);
+  else if (!g.moved && !g.lifted && !g.shift && !g.multi && tool === 'select') scheduleColorPop(g.tile);
+  gesture = null;
+}
+function pointerEnd(e) {
+  pointers.delete(e.pointerId);
+  if (!gesture) return;
+  if (gesture.type === 'starmove') {
+    const g = gesture; gesture = null;
+    starEls.get(g.st.id)?.classList.remove('moving');
+    if (g.moved) {
+      const p = g.st._drag; delete g.st._drag;
+      Object.assign(g.st, { kind: 'free', ref: null, dx: 0, dy: 0, t: 0, x: 0, y: 0 }, starTarget(p));
+      board.stars = board.stars.filter(x => x !== g.st).concat(g.st);   // last moved sits on top
+      $('stars').appendChild(starEls.get(g.st.id));
+      renderStars(); save();
+    } else openStarPop(g.st);
+    return;
+  }
+  if (gesture.type === 'smove' || gesture.type === 'sresize') {
+    const g = gesture; gesture = null;
+    stickyEls.get(g.st.id)?.classList.remove('moving');
+    if (g.type === 'smove' && !g.moved) { clearTimeout(stickyPopTimer); stickyPopTimer = setTimeout(() => openStickyPop(g.st), 280); }
+    else save();
+    return;
+  }
+  if (gesture.type === 'drag' && gesture.pid !== undefined && e.pointerId !== gesture.pid) return; // multi-select tap finger lifted
+  if (gesture.type === 'drag') endDrag(true);
+  else if (gesture.type === 'link') {
+    $('templink')?.remove();
+    const at = attachAt(toWorld(e.clientX, e.clientY), gesture.from);
+    const from = gesture.from; let side = gesture.side; gesture = null; hotHandle = null;
+    if (at && at.tile !== from) {
+      if (side == null) { const [x, y] = sidePoint(at.tile, at.side ?? 0); side = nearestSide(from, x, y); if (!sideFree(from, side)) side = null; }
+      addLink(from.id, at.tile.id, side, at.side);
+    } else renderLinks();
+  }
+  else if (gesture.type === 'bend') {
+    const g = gesture; gesture = null;
+    if (g.moved) save(); else openLinkMenu(g.link, e.clientX, e.clientY);
+  }
+  else if (gesture.type === 'moveline') {
+    const g = gesture; gesture = null;
+    if (g.moved) save(); else openLinkMenu(g.link, e.clientX, e.clientY);
+  }
+  else if (gesture.type === 'relink') {
+    $('templink')?.remove();
+    const g = gesture; gesture = null; hotHandle = null;
+    const w = toWorld(e.clientX, e.clientY), at = attachAt(w, g.fixed);
+    const l = g.link, other = g.end === 'a' ? l.b : l.a;
+    if (at) {
+      if (other && touching(at.tile, byId(other))) toast('Those hexagons already share an edge, so they don’t need a line.');
+      else if (other && board.links.some(x => x !== l && ((x.a === at.tile.id && x.b === other) || (x.b === at.tile.id && x.a === other)))) toast('Those two hexagons are already linked.');
+      else { if (g.end === 'a') { l.a = at.tile.id; l.sa = at.side; l.pa = null; } else { l.b = at.tile.id; l.sb = at.side; l.pb = null; } save(); }
+    } else {
+      // BJ: dropping an end on empty board leaves it loose there.
+      if (g.end === 'a') { l.a = null; l.sa = null; l.pa = { x: w.x, y: w.y }; } else { l.b = null; l.sb = null; l.pb = { x: w.x, y: w.y }; }
+      save();
+    }
+    renderAll();
+  }
+  else if (gesture.type === 'pan') { viewport.classList.remove('panning'); save(); gesture = null; }
+  else if (gesture.type === 'pinch' && pointers.size < 2) {
+    gesture = null;
+    if (pointers.size === 1) { const p = [...pointers.values()][0]; gesture = { type: 'pan', last: p }; }
+  }
+}
+viewport.addEventListener('pointerup', pointerEnd);
+viewport.addEventListener('pointerleave', () => { if (hoverTile && !gesture) { hoverTile = null; hoverPt = null; renderHandles(); } });
+viewport.addEventListener('pointercancel', pointerEnd);
+
+
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  // The wheel always zooms; panning is done by dragging empty space. Mixing the two made mouse wheels do both.
+  let dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
+  dy = Math.max(-120, Math.min(120, dy));
+  zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)));
+}, { passive: false });
+
+// Drop an image file on a hexagon (sets its picture) or on empty space (new hexagon with the picture).
+viewport.addEventListener('dragover', e => { e.preventDefault(); });
+viewport.addEventListener('drop', e => {
+  e.preventDefault();
+  const file = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
+  if (!file) return;
+  let t = tileFromEvent(e);
+  if (!t) { const w = toWorld(e.clientX, e.clientY); t = addTile(w.x, w.y, false); }
+  setImage(t, file);
+});
+
+document.addEventListener('keydown', e => {
+  if (editingId || e.target.closest('input, textarea') || board.locked) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selSticky) { e.preventDefault(); deleteSticky(selSticky); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size) { e.preventDefault(); deleteSelected(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && selLink) { e.preventDefault(); deleteSelected(); }
+  else if (e.key === 'Escape') { selected.clear(); selLink = null; selGroup = null; closeLinkMenu(); closeGroupMenu(); closeEdgeMenu(); setTool('select'); renderAll(); }
+  else if (e.key === 'l' || e.key === 'L') setTool('link');
+  else if (e.key === 'v' || e.key === 'V') setTool('select');
+  else if ((e.key === 'g' || e.key === 'G') && selected.size >= 2) makeGroup();
+  else if (e.key === 'Enter' && selected.size === 1) { e.preventDefault(); startEdit([...selected][0]); }
+});
+
+/* ---------- toolbar ---------- */
+$('btnDel').addEventListener('click', () => { closeMenus(); if (!selected.size) return; selLink = null; deleteSelected(); });
+$('toolSelect').addEventListener('click', () => setTool('select'));
+$('btnGroup').addEventListener('click', () => { closeMenus(); makeGroup(); });
+$('btnUndo').addEventListener('click', () => { closeMenus(); undo(); });
+$('undoKey').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘Z' : 'Ctrl+Z';
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+    if ((e.target.closest && e.target.closest('input, textarea')) || board.locked) return;   // let text boxes undo their own typing
+    e.preventDefault(); undo();
+  }
+});
+const curGroup = () => board.groups.find(x => x.id === selGroup);
+$('groupName').addEventListener('input', e => { const g = curGroup(); if (g) { g.name = e.target.value.trim(); renderGroups(); save(); } });
+$('groupName').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); closeGroupMenu(); } e.stopPropagation(); });
+for (let i = 0; i < GCOLORS; i++) {
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.style.backgroundColor = `var(--g${i})`; b.setAttribute('aria-label', `Outline colour ${i + 1}`);
+  b.addEventListener('click', () => { const g = curGroup(); if (g) { g.color = i; renderGroups(); save(); openGroupMenu(g); } });
+  $('gswatches').appendChild(b);
+}
+$('btnUngroup').addEventListener('click', () => { board.groups = board.groups.filter(x => x.id !== selGroup); selGroup = null; closeGroupMenu(); renderAll(); save(); });
+(() => {
+  const btn = $('toolLink'), gl = $('ghostline');
+  let drag = null;
+  const LEN = 1.3 * W;  // world length of a new loose line
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); drag = { sx: e.clientX, sy: e.clientY, moved: false }; });
+  btn.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    drag.moved = true; gl.removeAttribute('hidden');
+    const h = LEN * board.view.s / 2, [x1, x2, y] = [e.clientX - h, e.clientX + h, e.clientY];
+    gl.innerHTML = `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><circle cx="${x1}" cy="${y}" r="6"/><circle cx="${x2}" cy="${y}" r="6"/>`;
+  });
+  const end = e => {
+    if (!drag) return;
+    gl.setAttribute('hidden', '');
+    const over = document.elementFromPoint(e.clientX, e.clientY), onBoard = over && viewport.contains(over);
+    if (!drag.moved) setTool(tool === 'link' ? 'select' : 'link');
+    else if (onBoard && e.type === 'pointerup') {
+      const w = toWorld(e.clientX, e.clientY);
+      const l = { id: String(nextId++), a: null, b: null, pa: { x: w.x - LEN / 2, y: w.y }, pb: { x: w.x + LEN / 2, y: w.y }, style: 'line', note: '', sa: null, sb: null };
+      board.links.push(l); selected.clear(); selLink = l.id; renderAll(); save();
+    }
+    drag = null;
+  };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+})();
+
+// Drag a new hexagon off the left bar. A click without dragging adds one in the middle of the screen.
+(() => {
+  const btn = $('railHex'), ghost = $('ghost');
+  let drag = null;
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    btn.setPointerCapture(e.pointerId);
+    drag = { sx: e.clientX, sy: e.clientY, moved: false };
+  });
+  btn.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      const s = board.view.s, w = BW * s, h = H * s;
+      ghost.setAttribute('width', w); ghost.setAttribute('height', h);
+      ghost.setAttribute('viewBox', `0 0 ${BW} ${H}`);
+      ghost.querySelector('polygon').setAttribute('points', HEX_POINTS);
+      drag.w = w; drag.h = h; ghost.removeAttribute("hidden"); // SVG elements ignore the .hidden property, so use the attribute
+    }
+    ghost.style.transform = `translate(${e.clientX - drag.w / 2}px, ${e.clientY - drag.h / 2}px)`;
+  });
+  const end = e => {
+    if (!drag) return;
+    ghost.setAttribute("hidden", "");
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    const onBoard = over && viewport.contains(over);
+    if (!drag.moved) { const w = toWorld(viewport.clientWidth / 2, viewport.clientHeight / 2); addTile(w.x, w.y, false); }
+    else if (onBoard && e.type === 'pointerup') { const w = toWorld(e.clientX, e.clientY); addTile(w.x, w.y, false); } // BJ: a dropped hexagon is selected and can be moved at once (double-click to write)
+    drag = null;
+  };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('click', e => { if (e.detail === 0) setTool(tool === 'link' ? 'select' : 'link'); }); // keyboard
+})();
+let imgTarget = null;   // the hexagon whose picture is being chosen
+// Drag a sticky note off the left bar. A click without dragging adds one in the middle of the screen.
+(() => {
+  const btn = $('railNote'), ghost = $('stickyghost');
+  let drag = null;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); drag = { sx: e.clientX, sy: e.clientY, moved: false }; });
+  btn.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    const sz = 180 * board.view.s;
+    if (!drag.moved) { drag.moved = true; ghost.style.width = ghost.style.height = sz + 'px'; ghost.style.background = `var(--s${lastStickyColor})`; ghost.removeAttribute('hidden'); }
+    ghost.style.transform = `translate(${e.clientX - sz / 2}px, ${e.clientY - sz / 2}px)`;
+  });
+  const end = e => {
+    if (!drag) return;
+    ghost.setAttribute('hidden', '');
+    const over = document.elementFromPoint(e.clientX, e.clientY), onBoard = over && viewport.contains(over);
+    if (!drag.moved) { const w = toWorld(viewport.clientWidth / 2, viewport.clientHeight / 2); addSticky(w.x, w.y); }
+    else if (onBoard && e.type === 'pointerup') { const w = toWorld(e.clientX, e.clientY); addSticky(w.x, w.y); }
+    drag = null;
+  };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+})();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeStickyPop(); closeStarPop(); } });
+FOILS.forEach(([name, lt, dk], i) => {
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.style.background = `linear-gradient(135deg, ${lt}, ${dk})`; b.setAttribute('aria-label', name);
+  b.addEventListener('click', () => { const st = starById(selStar); if (st) { st.color = lastStarColor = i; renderStars(); save(); } closeStarPop(); });
+  $('starswatches').appendChild(b);
+});
+$('btnStarDel').addEventListener('click', () => { board.stars = board.stars.filter(x => x.id !== selStar); closeStarPop(); renderStars(); save(); });
+$('railStarIco').outerHTML = starSvg(0).replace('<svg ', '<svg id="railStarIco" ');
+// Drag a star off the left bar onto a hexagon or a line. A click puts one on the selected hexagon, or in the middle of the screen.
+(() => {
+  const btn = $('railStar'), ghost = $('starghost');
+  let drag = null;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); drag = { sx: e.clientX, sy: e.clientY, moved: false }; });
+  btn.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    const sz = STAR_R * 2 * board.view.s;
+    if (!drag.moved) { drag.moved = true; drag.rot = Math.round(Math.random() * 30 - 15); ghost.innerHTML = starSvg(lastStarColor, drag.rot); ghost.style.width = ghost.style.height = sz + 'px'; ghost.removeAttribute('hidden'); }
+    ghost.style.transform = `translate(${e.clientX - sz / 2}px, ${e.clientY - sz / 2}px)`;
+  });
+  const end = e => {
+    if (!drag) return;
+    ghost.setAttribute('hidden', '');
+    const over = document.elementFromPoint(e.clientX, e.clientY), onBoard = over && viewport.contains(over);
+    if (!drag.moved) {
+      const one = selected.size === 1 ? byId([...selected][0]) : null;
+      const w = one ? { x: one.x + R * 0.42, y: one.y - H * 0.28 } : toWorld(viewport.clientWidth / 2, viewport.clientHeight / 2);
+      addStar(w);
+    } else if (onBoard && e.type === 'pointerup') { const st = addStar(toWorld(e.clientX, e.clientY)); st.rot = drag.rot; renderStars(); save(); }
+    drag = null;
+  };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+})();
+$('btnPopDel').addEventListener('click', () => {
+  const id = colorTile; closeColorPop();
+  if (!byId(id)) return;
+  if (!(selected.has(id) && selected.size > 1)) selected = new Set([id]);
+  selLink = null; deleteSelected();
+});
+$('btnImg').addEventListener('click', () => { imgTarget = colorTile; closeColorPop(); $('fileImg').click(); });
+$('fileImg').addEventListener('change', e => {
+  const f = e.target.files[0]; const t = byId(imgTarget);
+  if (f && t) setImage(t, f);
+  e.target.value = ''; imgTarget = null;
+});
+$('btnNoImg').addEventListener('click', () => { const t = byId(colorTile); closeColorPop(); if (t) { t.img = null; renderAll(); save(); } });
+$('btnZoomIn').addEventListener('click', () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.25));
+$('btnZoomOut').addEventListener('click', () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 0.8));
+$('btnFit').addEventListener('click', fitView);
+// Help stays closed until asked for (BJ).
+const setHelp = show => { $('help').hidden = !show; };
+$('btnHideHelp').addEventListener('click', () => setHelp(false));
+$('btnTips').addEventListener('click', () => { closeMenus(); setAbout(false); setHelp(true); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('help').hidden) setHelp(false); });
+
+// "Click again" confirmation for menu items that clear the board.
+function armed(btn, label, run) {
+  if (!btn._armed) {
+    btn.textContent = 'Click again to clear'; btn.classList.add('warn');
+    btn._armed = setTimeout(() => { btn.textContent = label; btn.classList.remove('warn'); btn._armed = null; }, 3000);
+    return;
+  }
+  clearTimeout(btn._armed); btn._armed = null; btn.textContent = label; btn.classList.remove('warn');
+  closeMenus(); run();
+}
+// BJ: Start over keeps the title (and background) and leaves one empty hexagon, selected.
+$('btnRestart').addEventListener('click', () => armed($('btnRestart'), 'Start over', () => {
+  const keep = { title: board.title, bg: board.bg, timer: board.timer, grid: board.grid, sound: board.sound };
+  adopt({ ...blankBoard(), ...keep }); selected = new Set(['1']); centreView(); renderAll(); save();
+}));
+let newArmed = null;
+$('btnNew').addEventListener('click', () => {
+  const b = $('btnNew');
+  if (!newArmed) {
+    b.textContent = 'Click again to clear'; b.classList.add('warn');
+    newArmed = setTimeout(() => { b.textContent = 'New board'; b.classList.remove('warn'); newArmed = null; }, 3000);
+    return;
+  }
+  clearTimeout(newArmed); newArmed = null; b.textContent = 'New board'; b.classList.remove('warn');
+  closeMenus(); adopt(blankBoard()); selected = new Set(['1']); centreView(); renderAll(); save();
+});
+
+const boardJson = () => JSON.stringify({ app: 'hexagonal-thought', version: 6, gap: GAP, orient: 'flat', tiles: board.tiles, links: board.links, groups: board.groups, edgeNotes: board.edgeNotes, stickies: board.stickies, stars: board.stars, bg: board.bg, title: board.title, timer: board.timer, grid: board.grid, sound: board.sound, locked: board.locked, view: board.view }, null, 1);
+BGS.forEach((name, i) => {
+  const b = document.createElement('button');
+  const sw = name === 'Black' ? 'linear-gradient(155deg, #050506, #141518)' : i ? `linear-gradient(155deg, var(--bg${i}a), var(--bg${i}b))` : 'var(--bg)';
+  b.innerHTML = `<span class="sw" style="background:${sw}"></span>${name}`;
+  b.addEventListener('click', () => { board.bg = i; applyView(); save(); });   // applyView redraws the grid in the new colour
+  $('bgchoices').appendChild(b);
+});
+// File and Edit menus open under their buttons; opening one closes the other.
+function closeMenus() {
+  for (const [b, m] of [['btnFile', 'filemenu'], ['btnEdit', 'editmenu'], ['btnOptions', 'optionsmenu'], ['btnHelpMenu', 'helpmenu'], ['btnTimerMenu', 'timermenu']]) { $(m).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }
+}
+function closeBgMenu() { $('bgmenu').hidden = true; $('btnBg').setAttribute('aria-expanded', 'false'); }
+function toggleMenu(btnId, menuId) {
+  const open = $(menuId).hidden;
+  closeMenus(); closeBgMenu();
+  if (!open) return;
+  const m = $(menuId), r = $(btnId).getBoundingClientRect();
+  m.hidden = false; $(btnId).setAttribute('aria-expanded', 'true');
+  m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.max(16, Math.min(r.left, innerWidth - m.getBoundingClientRect().width - 16)) + 'px';
+}
+$('btnFile').addEventListener('click', () => toggleMenu('btnFile', 'filemenu'));
+$('boardTitle').addEventListener('input', e => { board.title = e.target.value.trim().slice(0, 80); applyTitle(); save(); });
+$('boardTitle').addEventListener('pointerdown', e => e.stopPropagation());   // typing in the header doesn't pan or deselect
+addEventListener('resize', sizeTitle);
+document.fonts && document.fonts.ready.then(sizeTitle);
+$('boardTitle').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } });
+$('boardTitle').addEventListener('blur', e => { e.target.value = board.title || ''; });
+$('btnEdit').addEventListener('click', () => toggleMenu('btnEdit', 'editmenu'));
+$('btnHelpMenu').addEventListener('click', () => toggleMenu('btnHelpMenu', 'helpmenu'));
+$('btnOptions').addEventListener('click', () => toggleMenu('btnOptions', 'optionsmenu'));
+$('optGrid').addEventListener('click', () => { board.grid = board.grid === false; applyView(); save(); });
+$('optSound').addEventListener('click', () => { board.sound = board.sound === false; applyOptions(); save(); });
+$('optLock').addEventListener('click', () => { closeMenus(); setLocked(!board.locked); });
+$('lockBadge').addEventListener('click', () => setLocked(false));
+$('btnTimerMenu').addEventListener('click', () => toggleMenu('btnTimerMenu', 'timermenu'));
+[1, 2, 3, 5, 10, 15, 20, 30].forEach(m => {
+  const b = document.createElement('button'); b.dataset.min = m; b.textContent = m + ' min';
+  b.addEventListener('click', () => setTimerLength(m * 60));
+  $('timerPresets').appendChild(b);
+});
+const customTimer = () => { const m = Math.round(+$('timerMinutes').value); if (m >= 1 && m <= 180) { setTimerLength(m * 60); $('timerMinutes').value = ''; } };
+$('btnTimerSet').addEventListener('click', customTimer);
+$('timerMinutes').addEventListener('keydown', e => { if (e.key === 'Enter') customTimer(); e.stopPropagation(); });
+$('btnTimerReset').addEventListener('click', () => { timerStop(); tm.left = board.timer || 0; closeMenus(); renderTimer(); });
+$('btnTimerOff').addEventListener('click', () => setTimerLength(0));
+$('btnTimer').addEventListener('click', () => {
+  closeMenus();
+  if (!board.timer) { toggleMenu('btnTimerMenu', 'timermenu'); return; }
+  if (tm.left <= 0) { tm.left = board.timer; renderTimer(); return; }   // after "Time's up", a click resets
+  if (tm.running) { tm.left = (tm.endAt - performance.now()) / 1000; timerStop(); } else { unlockAudio(); timerStart(); }
+  renderTimer();
+});
+const setAbout = show => { $('about').hidden = !show; };
+$('btnAbout').addEventListener('click', () => { closeMenus(); setHelp(false); setAbout(true); });
+$('btnHideAbout').addEventListener('click', () => setAbout(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setAbout(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenus(); closeBgMenu(); } });
+// Background opens its picker in place of the Options menu.
+$('btnBg').addEventListener('click', () => {
+  const r = $('btnOptions').getBoundingClientRect(), m = $('bgmenu');
+  closeMenus();
+  m.hidden = false; $('btnBg').setAttribute('aria-expanded', 'true');
+  m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.max(16, Math.min(r.left, innerWidth - m.getBoundingClientRect().width - 16)) + 'px';
+});
+$('btnDownload').addEventListener('click', () => {
+  closeMenus();
+  saveFile(fileStem() + '.json', new Blob([boardJson()], { type: 'application/json' }));
+});
+/* ---------- PDF export ----------
+   BJ: export the whole board as a one-page PDF. The board is drawn onto a canvas at print resolution
+   (same shapes, colours and Lexend text as on screen, on a white page), then wrapped in a small PDF. */
+// Saving files: inside the claude.ai preview, files go through the downloads capability; elsewhere a normal download.
+const downloadsReady = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function saveFile(filename, blob) {
+  const dl = await downloadsReady;
+  if (dl) {
+    try { await dl.save({ filename, data: blob }); return true; }
+    catch (e) { if (e && e.code !== 'declined') toast('The file could not be saved here.'); return false; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return true;
+}
+const PDF_COL = { ink: '#1f2a37', link: '#4d5b6c', stroke: '#c9d1db',
+  c: ['#ffffff', '#b35a14', '#2b7a4b', '#2d5e9e', '#a8336b', '#6644a6', '#e8b100'],
+  g: ['#3a6fd8', '#2b9a5b', '#d9781f', '#c23f8a', '#7a52c9', '#17949f'] };
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function hexPath(ctx, x, y, r) { ctx.beginPath(); hexPts(x, y, r).forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); }
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (let word of para.split(/\s+/).filter(Boolean)) {
+      while (ctx.measureText(word).width > maxW && word.length > 1) {   // break a word that is wider than the box
+        let n = word.length; while (n > 1 && ctx.measureText(word.slice(0, n)).width > maxW) n--;
+        if (line) { out.push(line); line = ''; }
+        out.push(word.slice(0, n)); word = word.slice(n);
+      }
+      const test = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(test).width > maxW) { out.push(line); line = word; } else line = test;
+    }
+    out.push(line);
+  }
+  return out;
+}
+async function boardCanvas() {
+  try { await document.fonts.load('500 17px Lexend'); await document.fonts.load('400 15px Lexend'); } catch (e) { /* fall back to system font */ }
+  // Area to print: every hexagon (with room for group outlines and labels) and every loose line end.
+  const xs = [], ys = [];
+  for (const t of board.tiles) { xs.push(t.x - R - 2 * GAP, t.x + R + 2 * GAP); ys.push(t.y - H / 2 - 2 * GAP - 34, t.y + H / 2 + 2 * GAP); }
+  for (const l of board.links) { const e = linkEnds(l); if (e) for (const [x, y] of e) { xs.push(x - 12, x + 12); ys.push(y - 12, y + 12); } }
+  for (const n of board.stickies) { xs.push(n.x - 10, n.x + n.w + 10); ys.push(n.y - 10, n.y + n.h + 16); }
+  for (const st of board.stars || []) { const p = starPos(st); if (p) { xs.push(p.x - STAR_R - 6, p.x + STAR_R + 6); ys.push(p.y - STAR_R - 6, p.y + STAR_R + 8); } }
+  if (!xs.length) return null;
+  const pad = 30, tH = board.title ? Math.max(30, (Math.max(...xs) - Math.min(...xs)) * 0.035) : 0;   // title text size, in board units
+  if (tH) ys.push(Math.min(...ys) - tH * 2.2);
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, ww = Math.max(...xs) + pad - x0, wh = Math.max(...ys) + pad - y0;
+  const k = Math.min(4, 3300 / Math.max(ww, wh));   // about 300 dpi across a Letter page
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(ww * k); cv.height = Math.round(wh * k);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  const font = (w, s) => `${w} ${s}px Lexend, system-ui, sans-serif`;
+
+  if (tH) {
+    ctx.font = font(600, tH); ctx.fillStyle = PDF_COL.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(board.title, x0 + pad, y0 + pad);
+  }
+  // Group outlines: grown hexagons minus the hexagons, the gaps between members and the small triangles where three meet.
+  for (const g of board.groups) {
+    const ms = g.members.map(byId).filter(Boolean);
+    if (!ms.length) continue;
+    const oc = document.createElement('canvas'); oc.width = cv.width; oc.height = cv.height;
+    const o = oc.getContext('2d'); o.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+    o.fillStyle = PDF_COL.g[g.color || 0];
+    for (const m of ms) { hexPath(o, m.x, m.y, R + B_OUT); o.fill(); }
+    o.globalCompositeOperation = 'destination-out';
+    for (const m of ms) { hexPath(o, m.x, m.y, R); o.fill(); }
+    for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
+      const a = ms[i], b = ms[j];
+      if (Math.abs(dist(a, b) - D) > 3) continue;
+      const th = Math.atan2(b.y - a.y, b.x - a.x), r = R + 0.5;
+      const q = [[a, th - Math.PI / 6], [a, th + Math.PI / 6], [b, th + Math.PI - Math.PI / 6], [b, th + Math.PI + Math.PI / 6]].map(([c, t]) => [c.x + r * Math.cos(t), c.y + r * Math.sin(t)]);
+      o.beginPath(); q.forEach(([px, py], n) => n ? o.lineTo(px, py) : o.moveTo(px, py)); o.closePath(); o.fill();
+    }
+    for (const [a, b, c] of triples(ms)) { o.beginPath(); o.moveTo(a.x, a.y); o.lineTo(b.x, b.y); o.lineTo(c.x, c.y); o.closePath(); o.fill(); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(oc, 0, 0); ctx.restore();
+  }
+
+  // Lines and arrowheads.
+  ctx.strokeStyle = PDF_COL.link; ctx.fillStyle = PDF_COL.link; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  const head = (x, y, th) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 18 * Math.cos(th) + 9 * Math.sin(th), y - 18 * Math.sin(th) - 9 * Math.cos(th)); ctx.lineTo(x - 18 * Math.cos(th) - 9 * Math.sin(th), y - 18 * Math.sin(th) + 9 * Math.cos(th)); ctx.closePath(); ctx.fill(); };
+  for (const l of board.links) {
+    const e = linkEnds(l); if (!e) continue;
+    const c = linkCurve(l, e), { x1, y1, x2, y2 } = c;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(c.cx, c.cy, x2, y2); ctx.stroke();
+    if (l.style !== 'line') head(x2, y2, Math.atan2(y2 - c.cy, x2 - c.cx));
+    if (l.style === 'both') head(x1, y1, Math.atan2(y1 - c.cy, x1 - c.cx));
+  }
+
+  // Hexagons: fill, picture, text.
+  for (const t of board.tiles) {
+    const col = t.color || 0;
+    hexPath(ctx, t.x, t.y, R); ctx.fillStyle = PDF_COL.c[col]; ctx.fill();
+    if (!col) { ctx.strokeStyle = PDF_COL.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }  // white hexagons get a hairline on paper instead of a shadow
+    const left = t.x - R, top = t.y - H / 2;
+    if (t.img) {
+      const img = await loadImg(t.img);
+      if (img) {
+        const bh = t.text ? H * 0.52 : H, s = Math.max(BW / img.width, bh / img.height);
+        ctx.save(); hexPath(ctx, t.x, t.y, R); ctx.clip();
+        ctx.beginPath(); ctx.rect(left, top, BW, bh); ctx.clip();
+        ctx.drawImage(img, left + (BW - img.width * s) / 2, top + (bh - img.height * s) / 2, img.width * s, img.height * s);
+        ctx.restore();
+      }
+    }
+    if (t.text) {
+      const sz = textSize(t.text), fs = sz === 's2' ? 15 : 12.5;
+      ctx.font = font(500, fs); ctx.fillStyle = DARK_TEXT_FILLS.has(col) ? '#2b2305' : col ? '#fff' : PDF_COL.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lh = fs * 1.25;
+      ctx.save(); hexPath(ctx, t.x, t.y, R); ctx.clip();
+      if (t.img) {
+        const lines = wrapLines(ctx, t.text, BW * 0.52), y1 = top + H * 0.52 + 4;
+        lines.forEach((ln, i) => ctx.fillText(ln, t.x, y1 + lh * (i + 0.5)));
+      } else {
+        const lines = wrapLines(ctx, t.text, BW * 0.66), boxH = H - 0.2 * BW, n = Math.min(lines.length, Math.floor(boxH / lh));
+        const yStart = t.y - (n * lh) / 2;
+        lines.slice(0, n).forEach((ln, i) => ctx.fillText(ln, t.x, yStart + lh * (i + 0.5)));
+      }
+      ctx.restore();
+    }
+  }
+
+  // Sticky notes, on top of the hexagons.
+  const SCOL = ['#fff1a6', '#ffc9dc', '#c9efc0', '#c6e2ff', '#ffd6a6', '#e2d4ff'];
+  for (const n of board.stickies) {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = SCOL[n.color || 0]; ctx.fillRect(n.x, n.y, n.w, n.h); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.07)'; ctx.fillRect(n.x, n.y, n.w, 16);
+    if (n.text) {
+      ctx.save(); ctx.beginPath(); ctx.rect(n.x + 14, n.y + 22, n.w - 28, n.h - 36); ctx.clip();
+      ctx.font = font(400, 16); ctx.fillStyle = '#2a2a2a'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      wrapLines(ctx, n.text, n.w - 28).forEach((ln, i) => ctx.fillText(ln, n.x + 14, n.y + 22 + i * 16 * 1.35));
+      ctx.restore();
+    }
+  }
+  // Foil stars, on top of everything they're stuck to.
+  for (const st of board.stars || []) {
+    const p = starPos(st); if (!p) continue;
+    const { P, faces, edge } = starFacets(st.color);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((st.rot || 0) * Math.PI / 180); ctx.scale(STAR_R / 1.1, STAR_R / 1.1);   // same size as on screen (the SVG view box is 2.2 units across)
+    ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
+    ctx.beginPath(); P.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = edge; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    for (const f of faces) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(f.p[0], f.p[1]); ctx.lineTo(f.q[0], f.q[1]); ctx.closePath(); ctx.fillStyle = f.fill; ctx.fill(); ctx.strokeStyle = f.fill; ctx.lineWidth = 0.01; ctx.stroke(); }
+    const sh = ctx.createLinearGradient(-1, -1, 1, 1); sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(0.38, 'rgba(255,255,255,0)'); sh.addColorStop(0.62, 'rgba(255,255,255,0)'); sh.addColorStop(0.8, 'rgba(255,255,255,.28)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.beginPath(); P.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = sh; ctx.fill();
+    ctx.strokeStyle = edge; ctx.lineWidth = 0.05; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.restore();
+  }
+  // Group names, as rounded labels above each group.
+  for (const g of board.groups) {
+    if (!g.name) continue;
+    const ms = g.members.map(byId).filter(Boolean); if (!ms.length) continue;
+    const topT = ms.reduce((a, b) => (b.y < a.y - 1 || (Math.abs(b.y - a.y) <= 1 && b.x < a.x)) ? b : a);
+    ctx.font = font(500, 14); const w = ctx.measureText(g.name).width + 24, h = 24, cx = topT.x, cy = topT.y - H / 2 - GAP - 6;
+    ctx.fillStyle = PDF_COL.g[g.color || 0]; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.name, cx, cy + 1);
+  }
+  return cv;
+}
+// A one-page PDF holding one JPEG, fitted to a US Letter page (landscape when the board is wide).
+function jpegPdf(jpeg, iw, ih) {
+  const land = iw >= ih, PW = land ? 792 : 612, PH = land ? 612 : 792, M = 36;
+  const s = Math.min((PW - 2 * M) / iw, (PH - 2 * M) / ih), w = iw * s, h = ih * s, x = (PW - w) / 2, y = (PH - h) / 2;
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const content = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj = (n, body, stream) => { offs[n] = len; put(`${n} 0 obj\n${body}\n`); if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); } put('endobj\n'); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>`, jpeg);
+  obj(5, `<< /Length ${content.length} >>`, content);
+  const xref = len;
+  put(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('')}`);
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+// File names follow the board title when there is one.
+const fileStem = () => (board.title || '').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'hexagon-board';
+async function exportPdf() {
+  closeMenus();
+  if (editingId) finishEdit();
+  const cv = await boardCanvas();
+  if (!cv) { toast('The board is empty, so there is nothing to export.'); return; }
+  const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), jpeg = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) jpeg[i] = bin.charCodeAt(i);
+  window.__lastPdf = jpegPdf(jpeg, cv.width, cv.height);  // kept for testing
+  await saveFile(fileStem() + '.pdf', window.__lastPdf);
+}
+$('btnPdf').addEventListener('click', exportPdf);
+
+$('btnCopy').addEventListener('click', () => {
+  closeMenus();
+  navigator.clipboard.writeText(boardJson()).then(() => toast('Board copied. Paste it into a text file to keep it.'),
+    () => toast('This browser blocked the clipboard. Try Download instead.'));
+});
+$('btnImport').addEventListener('click', () => { closeMenus(); $('fileBoard').click(); });
+$('fileBoard').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  f.text().then(txt => {
+    const b = JSON.parse(txt);
+    if (!b || !Array.isArray(b.tiles)) throw new Error('bad');
+    adopt(b); renderAll(); fitView(); save(); toast(`Opened a board with ${board.tiles.length} hexagons.`);
+  }).catch(() => toast('That file is not a Hexagonal Thought board.'));
+});
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 3500);
+}
+
+/* ---------- start ---------- */
+const saved = location.hash === '#sample' ? null : load();
+adopt(saved || (location.hash === '#sample' ? sampleBoard() : blankBoard()));
+lastSnap = snapOf();
+if (!saved && location.hash !== '#sample') selected = new Set(['1']); // BJ: a new board starts with its hexagon selected
+renderAll();
+if (!saved || !saved.view) { if (board.tiles.length === 1) centreView(); else fitView(); }
+window.__hex = { get board() { return board; } }; // for testing
+})();
+</script>
