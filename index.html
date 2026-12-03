@@ -301,6 +301,12 @@ body.locked .tile, body.locked .sticky, body.locked #links .hit, body.locked .gl
 #boardTitle::placeholder { color: var(--muted); font-weight: 400; font-style: italic; }
 #about { top: 50%; left: 50%; transform: translate(-50%, -50%); flex-direction: column; align-items: center; text-align: center;
   width: min(360px, calc(100% - 32px)); padding: 24px 24px 18px; gap: 6px; z-index: 35; }
+#sharedlg { top: 50%; left: 50%; transform: translate(-50%, -50%); flex-direction: column; width: min(420px, calc(100% - 32px)); padding: 22px 22px 18px; gap: 8px; z-index: 36; }
+#sharedlg h2 { margin: 0; font-size: 18px; font-weight: 600; }
+#sharedlg p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+#sharedlg .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+#sharedlg button { padding: 7px 12px; border-radius: 8px; font-weight: 500; }
+#sharedlg button.primary { background: var(--accent); color: #fff; }
 #about h2 { margin: 6px 0 2px; font-size: 18px; font-weight: 600; }
 #about p { margin: 4px 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 #about p.fine { font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -396,6 +402,17 @@ body.locked .tile, body.locked .sticky, body.locked #links .hit, body.locked .gl
   <p class="fine">Prototype · version 30 · November 2026<br>Boards are saved only in this browser. Use File &gt; Export board file to keep a copy.</p>
 </div>
 
+<!-- Shown when someone opens a share link while they already have a board in this browser. -->
+<div id="sharedlg" class="panel" hidden role="dialog" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">Open the shared board?</h2>
+  <p id="shareText"></p>
+  <div class="row">
+    <button id="btnShareKeep">Keep my board</button>
+    <button id="btnShareSave">Export mine first</button>
+    <button id="btnShareOpen" class="primary">Open shared board</button>
+  </div>
+</div>
+
 <div id="editmenu" class="panel menu" hidden role="menu" aria-label="Edit">
   <button id="btnUndo" role="menuitem" disabled>Undo <span class="kbd" id="undoKey"></span></button>
   <div class="sepx"></div>
@@ -472,6 +489,8 @@ body.locked .tile, body.locked .sticky, body.locked #links .hit, body.locked .gl
   <button id="btnRestart" role="menuitem" title="Keep the title, background and timer; clear the board to one empty hexagon">Start over</button>
   <button id="btnImport" role="menuitem">Import board file…</button>
   <div class="sepx"></div>
+  <button id="btnShare" role="menuitem" title="Copy a link that gives each person their own copy of this board">Copy share link</button>
+  <div class="sepx"></div>
   <button id="btnPdf" role="menuitem">Export as PDF</button>
   <button id="btnDownload" role="menuitem">Export board file (.json)</button>
   <button id="btnCopy" role="menuitem">Copy board to clipboard</button>
@@ -526,6 +545,7 @@ body.locked .tile, body.locked .sticky, body.locked #links .hit, body.locked .gl
     <section><h3>Getting around</h3><ul>
       <li>Drag empty space to pan. Scroll or pinch to zoom. <b>Fit</b> shows the whole board.</li>
       <li><b>Options</b> &gt; <b>Background</b> changes the colour behind the board. <b>Show grid</b> hides or shows the dots, and <b>Timer sound</b> turns the chime on or off.</li>
+      <li><b>File</b> &gt; <b>Copy share link</b> copies a link to this board. Everyone who opens it gets their own copy to work on, and they can run the timer but not change it.</li>
       <li><b>Options</b> &gt; <b>Lock board</b> stops changes while you present. You can still pan, zoom, use the timer and export. Click <b>Locked</b> in the menu bar to unlock.</li>
     </ul></section>
     <section><h3>Saving and sharing</h3><ul>
@@ -1016,6 +1036,9 @@ function applyOptions() {
   document.body.classList.toggle('locked', !!board.locked);
   $('lockBadge').hidden = !board.locked;
   $('boardTitle').readOnly = !!board.locked;
+  // BJ: people who open a shared board can start and pause its timer, but not change it.
+  $('btnTimerMenu').style.display = board.shared ? 'none' : '';
+  $('timer').style.display = board.shared && !board.timer ? 'none' : '';
 }
 function setLocked(on) {
   if (editingId) finishEdit();
@@ -1074,7 +1097,7 @@ function flushSave() {
    BJ: Edit > Undo. Each saved change keeps a copy of the board as it was before (panning and zooming don't count). */
 const undoStack = [];
 let lastSnap = null;
-const snapOf = () => JSON.stringify({ ...board, view: undefined, grid: undefined, sound: undefined, locked: undefined });   // Options switches aren't undo steps
+const snapOf = () => JSON.stringify({ ...board, view: undefined, grid: undefined, sound: undefined, locked: undefined, shared: undefined });   // Options switches aren't undo steps
 function recordUndo() {
   const now = snapOf();
   if (lastSnap !== null && now !== lastSnap) {
@@ -1092,7 +1115,7 @@ function undo() {
   if (saveTimer) flushSave();   // count a change made a moment ago
   const prev = undoStack.pop();
   if (!prev) { updateUndo(); return; }
-  const view = board.view, opts = { grid: board.grid, sound: board.sound, locked: board.locked };
+  const view = board.view, opts = { grid: board.grid, sound: board.sound, locked: board.locked, shared: board.shared };
   closeColorPop(); closeStickyPop(); closeLinkMenu(); closeGroupMenu(); closeEdgeMenu();
   adopt({ ...JSON.parse(prev), gap: GAP, orient: 'flat', view, ...opts });
   lastSnap = snapOf();
@@ -1128,7 +1151,7 @@ function adopt(b) {
             stars: (Array.isArray(b.stars) ? b.stars : []).filter(x => x && ['tile', 'link', 'free'].includes(x.kind)).map(x => ({ id: String(x.id), kind: x.kind,
               ref: x.ref == null ? null : String(x.ref), dx: +x.dx || 0, dy: +x.dy || 0, t: Math.min(1, Math.max(0, +x.t || 0)), x: +x.x || 0, y: +x.y || 0,
               color: (+x.color || 0) % FOILS.length, rot: Math.max(-45, Math.min(45, Math.round(+x.rot || 0))) })),
-            grid: b.grid !== false, sound: b.sound !== false, locked: b.locked === true,
+            grid: b.grid !== false, sound: b.sound !== false, locked: b.locked === true, shared: b.shared === true,
             view: b.view && isFinite(b.view.s) ? b.view : { x: 0, y: 0, s: 1 } };
   gridSettleAll();
   board.links = board.links.filter(l => (byId(l.a) || (l.a == null && l.pa)) && (byId(l.b) || (l.b == null && l.pb)) && !touching(byId(l.a), byId(l.b)));
@@ -2223,7 +2246,7 @@ function armed(btn, label, run) {
 }
 // BJ: Start over keeps the title (and background) and leaves one empty hexagon, selected.
 $('btnRestart').addEventListener('click', () => armed($('btnRestart'), 'Start over', () => {
-  const keep = { title: board.title, bg: board.bg, timer: board.timer, grid: board.grid, sound: board.sound };
+  const keep = { title: board.title, bg: board.bg, timer: board.timer, grid: board.grid, sound: board.sound, shared: board.shared };
   adopt({ ...blankBoard(), ...keep }); selected = new Set(['1']); centreView(); renderAll(); save();
 }));
 let newArmed = null;
@@ -2238,7 +2261,7 @@ $('btnNew').addEventListener('click', () => {
   closeMenus(); adopt(blankBoard()); selected = new Set(['1']); centreView(); renderAll(); save();
 });
 
-const boardJson = () => JSON.stringify({ app: 'hexagonal-thought', version: 6, gap: GAP, orient: 'flat', tiles: board.tiles, links: board.links, groups: board.groups, edgeNotes: board.edgeNotes, stickies: board.stickies, stars: board.stars, bg: board.bg, title: board.title, timer: board.timer, grid: board.grid, sound: board.sound, locked: board.locked, view: board.view }, null, 1);
+const boardJson = () => JSON.stringify({ app: 'hexagonal-thought', version: 6, gap: GAP, orient: 'flat', tiles: board.tiles, links: board.links, groups: board.groups, edgeNotes: board.edgeNotes, stickies: board.stickies, stars: board.stars, bg: board.bg, title: board.title, timer: board.timer, grid: board.grid, sound: board.sound, locked: board.locked, shared: board.shared, view: board.view }, null, 1);
 BGS.forEach((name, i) => {
   const b = document.createElement('button');
   const sw = name === 'Black' ? 'linear-gradient(155deg, #050506, #141518)' : i ? `linear-gradient(155deg, var(--bg${i}a), var(--bg${i}b))` : 'var(--bg)';
@@ -2522,6 +2545,64 @@ $('fileBoard').addEventListener('change', e => {
   }).catch(() => toast('That file is not a Hexagonal Thought board.'));
 });
 
+/* ---------- share links (BJ) ----------
+   The whole board travels inside the link (compressed, after #board=), so nothing is uploaded anywhere.
+   Opening the link gives that person their own copy in their own browser. */
+const b64url = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64url = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
+async function packBoard() {
+  const json = JSON.stringify({ ...JSON.parse(boardJson()), view: undefined, locked: false, shared: true });
+  const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+async function unpackBoard(str) {
+  const stream = new Blob([unb64url(str)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const b = JSON.parse(await new Response(stream).text());
+  if (!b || !Array.isArray(b.tiles)) throw new Error('not a board');
+  return b;
+}
+const inFrame = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+$('btnShare').addEventListener('click', async () => {
+  closeMenus();
+  if (editingId) finishEdit();
+  // Inside a preview frame the page has no address of its own to share, so hand out a board file instead.
+  if (inFrame) {
+    const json = JSON.stringify({ ...JSON.parse(boardJson()), view: undefined, locked: false, shared: true }, null, 1);
+    toast('Share links work once the app has its own web address. For now, send this file and ask people to use File > Import board file.');
+    saveFile(fileStem() + ' (shared).json', new Blob([json], { type: 'application/json' }));
+    return;
+  }
+  try {
+    const link = location.origin + location.pathname + '#board=' + await packBoard();
+    await navigator.clipboard.writeText(link);
+    toast(link.length > 30000 ? 'Link copied. It is very long because of the pictures, so some email apps may cut it off. If it fails, send the board file instead.'
+                              : 'Link copied. Each person who opens it gets their own copy of this board.');
+  } catch (e) { toast('This browser blocked the clipboard, so the link could not be copied.'); }
+});
+function showShareDialog(b) {
+  return new Promise(resolve => {
+    const d = $('sharedlg');
+    $('shareText').textContent = `Someone shared ${b.title ? '“' + b.title + '”' : 'a board'} with you. Opening it replaces the board in this browser. To keep your board, export it first.`;
+    d.hidden = false;
+    const done = v => { d.hidden = true; resolve(v); };
+    $('btnShareKeep').onclick = () => done(false);
+    $('btnShareOpen').onclick = () => done(true);
+    $('btnShareSave').onclick = async () => { await saveFile(fileStem() + '.json', new Blob([boardJson()], { type: 'application/json' })); $('btnShareSave').textContent = 'Exported ✓'; };
+  });
+}
+// Does this browser hold a board with real work on it (more than the single empty hexagon)?
+const hasWork = () => board.tiles.length > 1 || board.tiles.some(t => t.text || t.img) || board.links.length || board.stickies.length || (board.stars || []).length || board.title;
+async function openSharedFromHash() {
+  const m = location.hash.match(/^#board=([A-Za-z0-9_-]+)$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);   // a reload keeps the person's own edits
+  let b;
+  try { b = await unpackBoard(m[1]); } catch (e) { toast('That share link is damaged or incomplete, so the board could not be opened.'); return; }
+  if (hasWork() && !(await showShareDialog(b))) return;
+  adopt({ ...b, shared: true }); selected.clear(); renderAll(); fitView(); save();
+  toast(`This is your own copy of ${b.title ? '“' + b.title + '”' : 'the shared board'}. Changes you make stay in this browser.`);
+}
+
 let toastTimer = null;
 function toast(msg) {
   const el = $('toast'); el.textContent = msg; el.hidden = false;
@@ -2535,6 +2616,8 @@ lastSnap = snapOf();
 if (!saved && location.hash !== '#sample') selected = new Set(['1']); // BJ: a new board starts with its hexagon selected
 renderAll();
 if (!saved || !saved.view) { if (board.tiles.length === 1) centreView(); else fitView(); }
+openSharedFromHash();
+addEventListener('hashchange', openSharedFromHash);   // a link pasted into a tab that already has the app open
 window.__hex = { get board() { return board; } }; // for testing
 })();
 </script>
